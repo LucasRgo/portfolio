@@ -1,0 +1,119 @@
+/*
+ * Temas de destaque (sempre escuros), no espirito dos temas do Omarchy.
+ * Cada bloco define a paleta completa. A lista de ids vive em src/theme/themes.ts
+ * e o teste src/theme/themes.test.ts garante contraste AA para cada tema.
+ */
+
+:root,
+[data-theme='sommelier'] {
+  --bg: #0b0f0d;
+  --surface: #111714;
+  --elevated: #172019;
+  --line: #24302a;
+  --fg: #e4ebe6;
+  --muted: #95a49b;
+  --accent: #4ade80;
+  --accent-fg: #04140a;
+  --info: #7dd3fc;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  color-scheme: dark;
+}
+
+[data-theme='tokyo-night'] {
+  --bg: #16161e;
+  --surface: #1a1b26;
+  --elevated: #222436;
+  --line: #2f3549;
+  --fg: #c0caf5;
+  --muted: #9aa5ce;
+  --accent: #7aa2f7;
+  --accent-fg: #11121a;
+  --info: #7dcfff;
+  --warn: #e0af68;
+  --danger: #f7768e;
+}
+
+[data-theme='catppuccin'] {
+  --bg: #181825;
+  --surface: #1e1e2e;
+  --elevated: #262637;
+  --line: #313244;
+  --fg: #cdd6f4;
+  --muted: #a6adc8;
+  --accent: #cba6f7;
+  --accent-fg: #181825;
+  --info: #89dceb;
+  --warn: #f9e2af;
+  --danger: #f38ba8;
+}
+
+[data-theme='gruvbox'] {
+  --bg: #1d2021;
+  --surface: #262828;
+  --elevated: #32302f;
+  --line: #3c3836;
+  --fg: #ebdbb2;
+  --muted: #bdae93;
+  --accent: #fabd2f;
+  --accent-fg: #1d2021;
+  --info: #83a598;
+  --warn: #fe8019;
+  --danger: #fb4934;
+}
+
+[data-theme='nord'] {
+  --bg: #242933;
+  --surface: #2e3440;
+  --elevated: #3b4252;
+  --line: #434c5e;
+  --fg: #eceff4;
+  --muted: #b6bfcf;
+  --accent: #88c0d0;
+  --accent-fg: #1f242d;
+  --info: #81a1c1;
+  --warn: #ebcb8b;
+  --danger: #ef8a92;
+}
+
+[data-theme='rose-pine'] {
+  --bg: #191724;
+  --surface: #1f1d2e;
+  --elevated: #26233a;
+  --line: #34304d;
+  --fg: #e0def4;
+  --muted: #a8a4c4;
+  --accent: #ebbcba;
+  --accent-fg: #191724;
+  --info: #9ccfd8;
+  --warn: #f6c177;
+  --danger: #eb6f92;
+}
+
+[data-theme='everforest'] {
+  --bg: #232a2e;
+  --surface: #2d353b;
+  --elevated: #343f44;
+  --line: #3d484d;
+  --fg: #d3c6aa;
+  --muted: #a9b1a6;
+  --accent: #a7c080;
+  --accent-fg: #1e2326;
+  --info: #7fbbb3;
+  --warn: #dbbc7f;
+  --danger: #e67e80;
+}
+
+[data-theme='kanagawa'] {
+  --bg: #16161d;
+  --surface: #1f1f28;
+  --elevated: #2a2a37;
+  --line: #363646;
+  --fg: #dcd7ba;
+  --muted: #a6a69c;
+  --accent: #7e9cd8;
+  --accent-fg: #16161d;
+  --info: #7fb4ca;
+  --warn: #e6c384;
+  --danger: #e46876;
+}
