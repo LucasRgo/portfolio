@@ -1,16 +1,16 @@
+import { caseHref } from '@/content/slugs'
 import { Link } from 'react-router-dom'
 import { ProjectVisual } from '@/components/projects/ProjectVisual'
 import type { Project } from '@/content/types'
 import { useLocale } from '@/i18n/useLocale'
+import { hand } from './handoff'
 import { Typed } from './Typed'
 
-/** Miolo da janela de um projeto: a cena animada de um lado, o essencial do outro. */
-export function ProjectBody({ project: p, active, onOpen }: { project: Project; active?: boolean; onOpen?: () => void }) {
+/** O essencial de um projeto, ao lado do vídeo dele: nome, resumo, dois números e a porta do case. */
+export function About({ project: p, active, brief }: { project: Project; active?: boolean; brief?: boolean }) {
   const { l } = useLocale()
   return (
-    <div className="es-project">
-      <div className="es-visual"><ProjectVisual project={p} prefer="illustration" active={active} /></div>
-      <div>
+    <div className={brief ? undefined : 'es-about'}>
         <h3>
           <Typed text={l(p.name)} on={active} />
         </h3>
@@ -18,7 +18,7 @@ export function ProjectBody({ project: p, active, onOpen }: { project: Project; 
           <Typed text={l(p.category)} on={active} after={180} />
         </p>
         <p>
-          <Typed text={l(p.role)} on={active} after={360} />
+          <Typed text={l(brief ? p.role : p.summary)} on={active} after={360} />
         </p>
         {p.stats && (
           <dl>
@@ -32,28 +32,28 @@ export function ProjectBody({ project: p, active, onOpen }: { project: Project; 
             ))}
           </dl>
         )}
-        <Link className="es-open" to={`/projects/${p.slug}`} onClick={onOpen} aria-label={`${l({ pt: 'Abrir o case', en: 'Open the case' })}: ${l(p.name)}`}>
+        <Link
+          className="es-open"
+          to={caseHref(p.slug)}
+          onClick={(e) => {
+            // O voltar do navegador traz a pessoa de volta a este projeto.
+            window.history.replaceState(window.history.state, '', `#${p.slug}`)
+            const card = e.currentTarget.closest('.es-stage, .es-project')
+            hand({ to: p.slug, title: card?.querySelector('h3 > span')?.getBoundingClientRect(), show: card?.querySelector('.es-visual > .es-win, .es-visual')?.getBoundingClientRect() })
+          }}
+          aria-label={`${l({ pt: 'Abrir o case', en: 'Open the case' })}: ${l(p.name)}`}>
           {l({ pt: 'abrir o case', en: 'open the case' })}
         </Link>
-      </div>
     </div>
   )
 }
 
-export function Numbers({ items }: { items: Array<{ value: { pt: string; en: string }; label: { pt: string; en: string } }> }) {
-  const { l } = useLocale()
+/** Tudo dentro de uma janela só: a cena e, ao lado, o essencial. */
+export function ProjectBody({ project, active }: { project: Project; active?: boolean }) {
   return (
-    <dl className="es-numbers">
-      {items.map((n) => (
-        <div key={n.label.en}>
-          <dt>
-            <Typed text={l(n.label)} after={150} />
-          </dt>
-          <dd>
-            <Typed text={l(n.value)} />
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className="es-project">
+      <div className="es-visual"><ProjectVisual project={project} prefer="illustration" active={active} /></div>
+      <About project={project} active={active} brief />
+    </div>
   )
 }

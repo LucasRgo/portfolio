@@ -1,6 +1,8 @@
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from 'framer-motion'
 import { useLocation, useOutlet } from 'react-router-dom'
+import { BootScreen } from '@/fx/BootScreen'
 import { FxProvider } from '@/fx/FxProvider'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -9,6 +11,7 @@ import { ScrollManager } from './ScrollManager'
 export function Layout() {
   const { t } = useLocale()
   const { pathname } = useLocation()
+  const reduced = usePrefersReducedMotion()
   // Congela o conteúdo da rota que está saindo durante a animação de saída.
   const outlet = useOutlet()
   return (
@@ -37,6 +40,7 @@ export function Layout() {
             </AnimatePresence>
           </main>
           <Footer />
+          <BootScreen disabled={reduced} />
         </FxProvider>
       </MotionConfig>
     </LazyMotion>

@@ -1,6 +1,7 @@
-import { useInView } from 'framer-motion'
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useContext, useEffect, useRef, useState, type RefObject } from 'react'
+import { useInView } from '@/hooks/useInView'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { SceneClock } from './clock'
 
 export interface Timeline {
   ref: RefObject<HTMLDivElement | null>
@@ -51,15 +52,25 @@ export function useTimeline(durations: number[], active = true, still = duration
   useEffect(() => {
     if (!playing) return
     let last = performance.now()
+    let skip = false
     let frame = requestAnimationFrame(function tick(now) {
       // o primeiro timestamp pode ser anterior ao efeito; aba escondida não conta como tempo
       const dt = Math.min(100, Math.max(0, now - last))
+      frame = requestAnimationFrame(tick)
+      // Quadro lento: a cena anda um sim, um não, e a rolagem fica com a sobra.
+      skip = dt > 24 && dt < 45 && !skip
+      if (skip) return
       last = now
       setClock((c) => c + dt)
-      frame = requestAnimationFrame(tick)
     })
     return () => cancelAnimationFrame(frame)
   }, [playing])
+
+  const report = useContext(SceneClock)
+  const length = durations.reduce((a, b) => a + b, HOLD)
+  useEffect(() => {
+    if (playing) report?.(clock / length)
+  }, [clock, length, playing, report])
 
   const toggle = useCallback(() => setPaused((p) => !p), [])
 

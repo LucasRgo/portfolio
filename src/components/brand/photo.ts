@@ -57,7 +57,7 @@ export const COLS = Math.max(...photoAscii.map((line) => line.length))
 export const ROWS = photoAscii.length
 let made: Cell[] | undefined
 
-/** As células da foto. Perto da pessoa é foto; longe dela, e mais ainda nos cantos de cima, é código; na beirada, falta pedaço. */
+/** As células da foto. Perto da pessoa é foto; longe dela é código, que rareia até sumir: a silhueta acompanha o corpo, sem fechar um retângulo. */
 export function cells() {
   if (made) return made
   made = []
@@ -65,7 +65,7 @@ export function cells() {
     for (let col = 0; col < COLS; col++) {
       const [u, v] = [(col + 0.5) / COLS, (row + 0.5) / ROWS]
       const out = away(u * 800, v * 1000)
-      const edge = Math.min(u, 1 - u, (1 - v) * 1.25, v * 1.25 + 0.03)
+      const edge = Math.min(u, 1 - u, (1 - v) * 1.25, v * 1.25)
       const noise = blotch(col / 5, row / 2.5) * 0.65 + hash(col, row) * 0.35 - 0.5
       // Em cima o fundo se desfaz logo depois do contorno; embaixo ele dura mais.
       const reach = 0.13 + 0.3 * ramp(0.3, 0.85, v)
@@ -73,7 +73,9 @@ export function cells() {
       const code = Math.max(out / reach, shoulder, 1.05 * (1 - edge / 0.1)) + noise * 0.75
       // Rosto e pescoço ficam limpos: ali é só foto.
       const face = out < 0.004 && v > 0.012 && v < 0.42
-      const torn = ramp(0.075, 0, edge) * 0.8 + ramp(1.2, 3, out / reach) * 0.45
+      // O recorte segue o contorno da pessoa, em manchas; onde o corpo encosta na beirada da foto, ela se rasga fundo e raso.
+      const ragged = blotch(col / 7 + 31, row / 3.5 + 17)
+      const torn = Math.max(ramp(0.05, 0.2, out + (ragged - 0.5) * 0.13) * 1.05, ramp(0.03 + 0.11 * ragged, 0, edge))
       if (hash(col, row, 3) * 0.6 + blotch(col / 4 + 9, row / 2 + 9) * 0.4 < torn && !face) continue
       const ink = Math.max(0, RAMP.indexOf(photoAscii[row]![col] ?? ' ')) / (RAMP.length - 1)
       made.push({ col, row, ink, code: face ? 0 : Math.max(0, code) })

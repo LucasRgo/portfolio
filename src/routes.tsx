@@ -1,40 +1,61 @@
-import { Suspense, lazy } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { CLASSIC_HOME } from '@/components/layout/home'
-import { Layout } from '@/components/layout/Layout'
-import { Deep } from '@/versions/espaco/Deep'
-import { CaseStudy } from '@/pages/CaseStudy'
-import { Home } from '@/pages/Home'
-import { NotFound } from '@/pages/NotFound'
-import { Resume } from '@/pages/Resume'
-
-// A página principal; carrega à parte para os cases abrirem leves.
-const Viagem = lazy(() => import('@/versions/viagem/Viagem'))
-// Outras direções visuais, fora dos links do site.
-const Nave = lazy(() => import('@/versions/nave/Nave'))
-const Aurora = lazy(() => import('@/versions/aurora/Aurora'))
-const Hq = lazy(() => import('@/versions/hq/Hq'))
+import { SLUGS, caseHref } from '@/content/slugs'
+import { onDemand } from '@/onDemand'
+import { Flight, Terminal } from '@/versions/viagem/later'
 
 const dark = <div className="min-h-svh bg-black" />
+
+// Cada página vem à parte: quem abre uma não paga pelas outras.
+const Viagem = onDemand(() => import('@/versions/viagem/Viagem').then((m) => m.default), dark)
+const Deep = onDemand(() => import('@/versions/espaco/Deep').then((m) => m.Deep), dark)
+const Projects = onDemand(() => import('@/pages/Projects').then((m) => m.Projects))
+const Resume = onDemand(() => import('@/pages/Resume').then((m) => m.Resume))
+const NotFound = onDemand(() => import('@/pages/NotFound').then((m) => m.NotFound))
+// Outras direções visuais, fora dos links do site.
+const Layout = onDemand(() => import('@/components/layout/Layout').then((m) => m.Layout), dark)
+const Home = onDemand(() => import('@/pages/Home').then((m) => m.Home))
+const Nave = onDemand(() => import('@/versions/nave/Nave').then((m) => m.default), dark)
+const Aurora = onDemand(() => import('@/versions/aurora/Aurora').then((m) => m.default), dark)
+const Hq = onDemand(() => import('@/versions/hq/Hq').then((m) => m.default), dark)
+
+/** As peças de um endereço. Buscadas antes da primeira pintura, ela já sai completa. */
+function pieces(path: string) {
+  if (path === '/') return [Viagem]
+  // Com destino marcado, a página chega inteira: nada entra depois e empurra o resto.
+  if (path.startsWith('/#')) return [Viagem, Flight, Terminal]
+  if (path === CLASSIC_HOME) return [Layout, Home]
+  if (path.startsWith('/v/')) return []
+  return [Deep, path.startsWith('/projects') ? Projects : path.startsWith('/resume') ? Resume : NotFound]
+}
+// eslint-disable-next-line react-refresh/only-export-components
+export const preload = (path: string) => Promise.all(pieces(path).map((piece) => piece.preload()))
 
 /** Endereço que a Viagem tinha antes de virar a principal. */
 function ToHome() {
   return <Navigate to={{ pathname: '/', hash: useLocation().hash }} replace />
 }
 
+/** Endereço que cada projeto tinha quando era uma página à parte. */
+function ToProject() {
+  const { slug } = useParams()
+  return SLUGS.some((s) => s === slug) ? <Navigate to={caseHref(slug!)} replace /> : <NotFound />
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route index element={<Suspense fallback={dark}><Viagem /></Suspense>} />
+      <Route index element={<Viagem />} />
       <Route path="v/viagem" element={<ToHome />} />
-      <Route path="v/nave" element={<Suspense fallback={dark}><Nave /></Suspense>} />
-      <Route path="v/aurora" element={<Suspense fallback={dark}><Aurora /></Suspense>} />
-      <Route path="v/hq" element={<Suspense fallback={dark}><Hq /></Suspense>} />
+      <Route path="v/nave" element={<Nave />} />
+      <Route path="v/aurora" element={<Aurora />} />
+      <Route path="v/hq" element={<Hq />} />
       <Route element={<Layout />}>
         <Route path={CLASSIC_HOME} element={<Home />} />
       </Route>
       <Route element={<Deep />}>
-        <Route path="projects/:slug" element={<CaseStudy />} />
+        <Route path="projects" element={<Projects />} />
+        <Route path="projects/:slug" element={<ToProject />} />
         <Route path="resume" element={<Resume />} />
         <Route path="*" element={<NotFound />} />
       </Route>

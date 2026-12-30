@@ -51,6 +51,19 @@ export function seatLabels(els: Array<HTMLElement | null>, { width, height, time
   })
 }
 
+/** No celular as áreas de toque se cruzam: vale o planeta mais perto do dedo, e não o botão que ficou por cima. */
+export function nearest(els: Array<HTMLElement | null>, x: number, y: number, fallback: number) {
+  let best = fallback
+  let least = Infinity
+  els.forEach((el, i) => {
+    if (!el || el.style.visibility === 'hidden') return
+    const { e, f } = new DOMMatrix(getComputedStyle(el).transform)
+    const gap = Math.hypot(e - x, f - y) - parseFloat(el.style.getPropertyValue('--r'))
+    if (gap < least) [least, best] = [gap, i]
+  })
+  return best
+}
+
 /** Molas dos planetas: passam um pouco do ponto antes de assentar, e por isso parecem responder ao toque. */
 export function spring(heat: number[], speed: number[], goal: (i: number) => number, delta: number) {
   const dt = Math.min(delta, 0.033)
@@ -61,6 +74,12 @@ export function spring(heat: number[], speed: number[], goal: (i: number) => num
 }
 
 /** Faz o céu pousar exatamente onde está um elemento da página. */
+/** O lugar de uma janela no formato de `Pose.goal`. */
+export function goalOver(box: DOMRect, view: View): [number, number, number, number] {
+  const at: Places = []
+  placeOver(at, 0, box, view)
+  return [at[0]!, at[1]!, at[2]!, box.width / box.height]
+}
 export function placeOver(place: Places, form: number, box: DOMRect, { width, height }: View) {
   place[form * 3] = ((box.left + box.width / 2) / width) * 2 - 1
   place[form * 3 + 1] = 1 - ((box.top + box.height / 2) / height) * 2

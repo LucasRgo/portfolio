@@ -34,7 +34,7 @@ describe('runCommand', () => {
       const r = runCommand(input, ctx())
       for (const p of projects) {
         expect(text(r)).toContain(p.slug)
-        expect(links(r)).toContain(`/projects/${p.slug}`)
+        expect(links(r)).toContain(`/projects#${p.slug}`)
       }
     }
   })
@@ -55,7 +55,7 @@ describe('runCommand', () => {
     const out = text(r)
     expect(out).toContain('# OiThaísa')
     expect(out).toContain('camada de agentes')
-    expect(links(r)).toContain('/projects/oithaisa')
+    expect(links(r)).toContain('/projects#oithaisa')
     // também aceita caminho e sem extensão
     expect(text(runCommand('cat projects/oithaisa.md', ctx()))).toContain('# OiThaísa')
     expect(text(runCommand('cat oithaisa', ctx()))).toContain('# OiThaísa')
@@ -67,7 +67,7 @@ describe('runCommand', () => {
   })
 
   it('open navega para o case do projeto', () => {
-    expect(runCommand('open qualityai', ctx()).effect).toEqual({ type: 'navigate', to: '/projects/qualityai' })
+    expect(runCommand('open qualityai', ctx()).effect).toEqual({ type: 'navigate', to: '/projects#qualityai' })
     expect(runCommand('open nope', ctx()).effect).toBeUndefined()
     expect(text(runCommand('open nope', ctx()))).toContain('nope')
   })
@@ -75,7 +75,7 @@ describe('runCommand', () => {
   it('cd rola até a seção, e cd projects/<slug> abre o case', () => {
     expect(runCommand('cd projects', ctx()).effect).toEqual({ type: 'scroll', id: 'projects' })
     expect(runCommand('cd contact', ctx()).effect).toEqual({ type: 'scroll', id: 'contact' })
-    expect(runCommand('cd projects/audit', ctx()).effect).toEqual({ type: 'navigate', to: '/projects/audit' })
+    expect(runCommand('cd projects/audit', ctx()).effect).toEqual({ type: 'navigate', to: '/projects#audit' })
     expect(runCommand('cd ~', ctx()).effect).toEqual({ type: 'scroll', id: 'top' })
     expect(text(runCommand('cd /etc', ctx()))).toContain('no such directory')
   })
@@ -146,7 +146,7 @@ describe('runCommand', () => {
 
   it('top lista os projetos com link para o case', () => {
     const r = runCommand('top', ctx())
-    for (const p of projects) expect(links(r)).toContain(`/projects/${p.slug}`)
+    for (const p of projects) expect(links(r)).toContain(`/projects#${p.slug}`)
   })
 
   it('stack desenha a árvore de tecnologias', () => {

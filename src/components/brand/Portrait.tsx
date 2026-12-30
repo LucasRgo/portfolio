@@ -14,10 +14,12 @@ interface Props {
   caption?: ReactNode
   /** A beirada da foto se desfaz em código, sem moldura. */
   melt?: boolean
+  /** Com `melt`: a foto está à vista e pode se mexer. */
+  awake?: boolean
 }
 
 /** Retrato que nasce em ASCII e revela a mesma foto, no mesmo enquadramento. */
-export function Portrait({ revealed, sizes, className = '', caption, melt = false }: Props) {
+export function Portrait({ revealed, sizes, className = '', caption, melt = false, awake = true }: Props) {
   const { t } = useLocale()
   const fx = useFx()
   const [override, setOverride] = useState<boolean | null>(null)
@@ -33,8 +35,9 @@ export function Portrait({ revealed, sizes, className = '', caption, melt = fals
   return (
     <figure
       className={`group/photo relative isolate ${melt ? '' : 'overflow-hidden border border-line bg-bg'} ${className}`}
-      onPointerEnter={(e) => {
-        if (e.pointerType !== 'mouse' || ascii) return
+      onPointerMove={(e) => {
+        // Só conta quem moveu o mouse até a foto: ela pode chegar debaixo de um ponteiro parado.
+        if (e.pointerType !== 'mouse' || ascii || over || !(e.movementX || e.movementY)) return
         setOver(true)
         fx.unlock('ascii')
       }}
@@ -48,13 +51,14 @@ export function Portrait({ revealed, sizes, className = '', caption, melt = fals
         width={profile.photo.width}
         height={profile.photo.height}
         alt={t.hero.photoAlt}
-        fetchPriority="high"
+        fetchPriority={melt ? 'low' : 'high'}
+        loading={melt ? 'lazy' : undefined}
         decoding="async"
         style={{ objectPosition: photoPositionCss }}
         className={`absolute inset-0 size-full object-cover saturate-[0.85] transition-[opacity,filter] duration-700 ${melt ? 'opacity-0' : ascii ? 'opacity-0 blur-sm' : 'opacity-100'}`}
       />
       {melt ? (
-        <MeltPhoto image={image} ascii={ascii || over} />
+        <MeltPhoto image={image} ascii={ascii || over} awake={awake} />
       ) : (
         <div
           className={`absolute inset-0 bg-bg transition-opacity duration-500 ${ascii ? 'opacity-100' : 'opacity-0 group-hover/photo:opacity-100'}`}

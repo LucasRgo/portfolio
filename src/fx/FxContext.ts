@@ -20,7 +20,7 @@ export interface FxContextValue {
   openTerminal: (command?: string, via?: 'shortcut' | 'click') => void
   closeTerminal: () => void
   terminalOpen: boolean
-  visitCase: (slug: string) => void
+  visitCase: (slug: string, total: number) => void
 }
 
 export const FxContext = createContext<FxContextValue | null>(null)

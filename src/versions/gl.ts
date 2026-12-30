@@ -1,5 +1,10 @@
-/** O mínimo de WebGL2 para as versões: compila, avisa se falhar e devolve null sem suporte. */
-export function openGl(canvas: HTMLCanvasElement, vert: string, frag: string) {
+type Uniforms = (name: string) => WebGLUniformLocation | null
+
+/**
+ * O mínimo de WebGL2: manda compilar sem esperar. `poll` devolve os uniforms quando a placa termina
+ * (null enquanto não); perguntar antes da hora travaria a página até ela acabar.
+ */
+export function compileGl(canvas: HTMLCanvasElement, vert: string, frag: string) {
   let gl: WebGL2RenderingContext | null = null
   try {
     gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' })
@@ -7,32 +12,42 @@ export function openGl(canvas: HTMLCanvasElement, vert: string, frag: string) {
     return null
   }
   if (!gl) return null
-  const program = gl.createProgram()
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vert],
-    [gl.FRAGMENT_SHADER, frag],
-  ] as const) {
-    const shader = gl.createShader(type)!
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(shader))
+  const it = gl
+  const program = it.createProgram()
+  const shaders = ([[it.VERTEX_SHADER, vert], [it.FRAGMENT_SHADER, frag]] as const).map(([type, source]) => {
+    const shader = it.createShader(type)!
+    it.shaderSource(shader, source)
+    it.compileShader(shader)
+    it.attachShader(program, shader)
+    return shader
+  })
+  it.linkProgram(program)
+  // A cerca só abre quando a placa passou por tudo o que veio antes dela, e perguntar por ela não bloqueia.
+  const fence = it.fenceSync(it.SYNC_GPU_COMMANDS_COMPLETE, 0)
+  it.flush()
+  let failed = false
+  const poll = (wait = false): Uniforms | null => {
+    if (failed || (!wait && fence && it.getSyncParameter(fence, it.SYNC_STATUS) !== it.SIGNALED)) return null
+    if (!it.getProgramParameter(program, it.LINK_STATUS)) {
+      failed = true
+      console.error(it.getProgramInfoLog(program), ...shaders.map((shader) => it.getShaderInfoLog(shader)))
       return null
     }
-    gl.attachShader(program, shader)
+    it.useProgram(program)
+    const cache = new Map<string, WebGLUniformLocation | null>()
+    return (name) => {
+      if (!cache.has(name)) cache.set(name, it.getUniformLocation(program, name))
+      return cache.get(name)!
+    }
   }
-  gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(program))
-    return null
-  }
-  gl.useProgram(program)
-  const cache = new Map<string, WebGLUniformLocation | null>()
-  const at = (name: string) => {
-    if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name))
-    return cache.get(name)!
-  }
-  return { gl, program, at }
+  return { gl: it, program, poll }
+}
+
+/** Compila e espera: null sem suporte ou com erro. */
+export function openGl(canvas: HTMLCanvasElement, vert: string, frag: string) {
+  const made = compileGl(canvas, vert, frag)
+  const at = made?.poll(true)
+  return made && at ? { gl: made.gl, program: made.program, at } : null
 }
 
 /** Laço de quadros que para com a aba escondida. Devolve a função que encerra. */

@@ -1,7 +1,8 @@
 import { useContext } from 'react'
 import { Link } from 'react-router-dom'
 import { CLASSIC_HOME, HomeContext } from '@/components/layout/home'
-import { HOST, type Line, type Tone } from './commands'
+import { HOST } from '@/content/host'
+import type { Line, Tone } from './commands'
 
 const TONE: Record<Tone, string> = {
   fg: 'text-fg',
@@ -57,13 +58,13 @@ export function OutputLines({ lines, onRun }: { lines: Line[]; onRun?: (command:
               )
             }
             if (seg.href) {
-              const external = !seg.href.startsWith('mailto:')
               return (
                 <a
                   key={j}
                   href={seg.href}
                   className={`${cls} underline decoration-dotted underline-offset-4 hover:decoration-solid`}
-                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   {seg.text}
                 </a>

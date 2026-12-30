@@ -1,13 +1,14 @@
-import { same, type Project } from '../types'
+import type { Project } from '../types'
 
 export const audit: Project = {
   slug: 'audit',
   name: { pt: 'Auditoria e confiabilidade', en: 'Systems audit and reliability' },
-  org: same('Solidy Benefícios'),
+  short: { pt: 'Auditoria', en: 'Audit' },
+  org: { pt: 'Auditoria técnica', en: 'Technical audit' },
   category: { pt: 'Confiabilidade de sistemas em produção', en: 'Reliability of production systems' },
   summary: {
-    pt: 'Diagnóstico da dívida técnica dos sistemas da empresa e o caminho para sair dela: runbooks de deploy, CI que bloqueia deploy sem testes verdes e um plano de migração do MySQL de produção.',
-    en: 'Technical debt assessment of the company systems and the way out of it: deploy runbooks, CI that blocks any deploy without green tests, and a migration plan for the production MySQL.',
+    pt: 'Diagnóstico da dívida técnica de sistemas em produção e o caminho para sair dela: runbooks de deploy, CI que bloqueia deploy sem testes verdes e um plano de migração do MySQL de produção.',
+    en: 'Technical debt assessment of production systems and the way out of it: deploy runbooks, CI that blocks any deploy without green tests, and a migration plan for the production MySQL.',
   },
   role: {
     pt: 'Auditoria, runbooks, pipeline de CI e plano de migração do banco.',

@@ -3,6 +3,7 @@ import { freelance } from './freelance'
 import { lab } from './lab'
 import { hasPlaceholder, splitPlaceholders } from './placeholder'
 import { getProject, projects } from './projects'
+import { SLUGS } from './slugs'
 
 function collectL10n(value: unknown, path: string, out: Array<{ path: string; pt: unknown; en: unknown }>) {
   if (Array.isArray(value)) {
@@ -21,6 +22,10 @@ describe('conteúdo', () => {
     const slugs = all.map((p) => p.slug)
     expect(new Set(slugs).size).toBe(slugs.length)
     for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+$/)
+  })
+
+  it('a lista curta de endereços acompanha os projetos', () => {
+    expect(SLUGS).toEqual(projects.map((p) => p.slug))
   })
 
   it('todo texto localizado tem versão PT e EN preenchidas', () => {

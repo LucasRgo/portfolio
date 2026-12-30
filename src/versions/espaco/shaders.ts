@@ -1,4 +1,5 @@
 import { planets } from './forms'
+import { FADE, WAVES } from './gravity'
 
 const N = planets.length
 
@@ -14,7 +15,9 @@ uniform int from, to; uniform float blend, time, lean, tilt, sway, aspect, px, d
 uniform vec2 mouse;
 uniform float pane; // largura sobre altura da janela onde pousar
 uniform float heat[${N}]; uniform vec3 orb[${N}]; uniform float core; // planetas: reação (-1 some) e centro
+uniform vec4 goal; // para onde a janela vai na troca de projeto: lugar, escala e proporção
 uniform vec3 place[7]; // deslocamento na tela e escala de cada forma
+uniform vec4 hand, box, wave[${WAVES}]; uniform vec3 pull; // ponteiro e rastro; botão; ondas; lente, carga e moldura (gravity.ts)
 out vec3 tint; flat out float glyph; // -1 = ponto de luz; 0..15 = caractere do atlas
 
 vec3 spin(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x*c - p.z*s, p.y, p.x*s + p.z*c); }
@@ -41,6 +44,124 @@ vec3 galaxy(float turn) {
   p.xy = mat2(.94,.34,-.34,.94)*p.xy;
   return p;
 }
+
+// A janela do vídeo: um retângulo exato de caracteres, com a borda forte e nada no meio.
+vec3 window(float wide) {
+  float W = wide*1.5, H = 1.5, s = p6.x*4.*(W + H), o = p6.y;
+  if (s < 2.*W) return vec3(s - W, H + o, p6.z);
+  s -= 2.*W;
+  if (s < 2.*H) return vec3(W + o, H - s, p6.z);
+  s -= 2.*H;
+  if (s < 2.*W) return vec3(W - s, -H - o, p6.z);
+  return vec3(-W - o, s - 2.*W - H, p6.z);
+}
+
+float chance(float n) { return fract(sin(seed*n)*43758.5453); } // sorteios sem relação entre si
+// O vento leva a janela de um lado ao outro. A borda da frente sai primeiro e chega primeiro no lado oposto: a moldura
+// antiga some inteira antes de a nova começar. As rajadas fazem uma ampulheta: apertam no meio da tela e abrem do outro lado.
+vec3 sweep(float k, bool whole, out vec3 at, out float w, out float whirl, out float glow) {
+  float r1 = chance(12.9898), r2 = chance(78.233), r3 = chance(39.425), r4 = chance(93.989);
+  vec3 a = window(pane), b = window(goal.w);
+  float gap = goal.x - place[6].x, way = gap < -.01 ? -1. : 1.;
+  float back = .5 - .5*way*clamp(b.x/(goal.w*1.5), -1., 1.); // 0 na borda da frente, 1 na de trás
+  float e = clamp((k - .24*back - .08*r1)/(.44 + .24*r4*r4), 0., 1.);
+  float go = e*e*(3. - 2.*e), arc = sin(go*3.14159);
+  // Três correntes enroladas no eixo da ampulheta; um em cada cinco caracteres é solto. A volta depende do lugar na
+  // tela, e não de quanto cada um andou: assim as correntes ficam inteiras e dá para ver o giro.
+  float line = floor(r2*3.), neck = .15 + .85*pow(abs(2.*go - 1.), 1.35);
+  float seen = mix(place[6].x, goal.x, go) + mix(a.x, b.x, go)*mix(place[6].z, goal.z, go)*.534/aspect;
+  float turn = (r3 < .2 ? r2*6.283 : line*2.0944 + (chance(27.619) + r1 - 1.)*.62) - way*seen*6.5 + k*15.;
+  float body = 1.6*(.62 + .38*sqrt(r4)), lane = cos(turn)*body;
+  float far = goal.w*4.5, x = way*(go*2. - 1.);
+  if (!whole) a = vec3(-way*(goal.w*1.7 + 2.5*r4), lane, 0.); // vindo da estrada, a rajada entra por fora
+  vec3 p = mix(a, b, go);
+  float loose = smoothstep(0., .5, arc);
+  p.y = mix(p.y, lane, loose)*neck + arc*.12*sin(x*2.4 - k*7.);
+  p.z += loose*sin(turn)*body*neck;
+  // No celular a janela não muda de lado: o vento a leva para fora da tela e traz a outra pelo lado oposto.
+  if (whole && abs(gap) < .01) p.x += go < .5 ? far*4.*go*go : -far*4.*(1. - go)*(1. - go);
+  glow = (.16 + 1.25*smoothstep(-.7, 1., sin(turn)))*(.45 + .55*neck); // o que passa na frente brilha, o de trás escurece
+  w = go;
+  whirl = smoothstep(0., .5, arc);
+  at = mix(place[6], goal.xyz, go);
+  return p;
+}
+
+mat2 turned(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+
+// A gravidade do ponteiro, já na tela (meia altura = 1). \`near\` diz quanto o caractere foi tocado: ele vira letra e acende.
+// \`own\`: 1 para quem saiu do céu e agora pertence ao ponteiro. \`firm\`: 1 no anel da trava, que não cede.
+vec2 touched(vec2 s, float firm, bool free, out float near, out float own, out float dim, out float trim) {
+  trim = 0.; near = 0.; own = 0.; dim = 1.;
+  float r1 = chance(51.317), r2 = chance(17.771), r3 = chance(33.913), r4 = chance(71.137), hold = pull.y;
+  vec2 tow = hand.xy - hand.zw, d = s - hand.xy;
+  float r = max(length(d), .001);
+  if (pull.x > .01 && firm < .5) {
+    // Lente gravitacional: o que está atrás do ponteiro aparece em anel em volta dele.
+    float e = .08*pull.x, ring = (r + sqrt(r*r + 4.*e*e))*.5, fall = smoothstep(.5, .08, r);
+    near = .6*pull.x*smoothstep(.24, .04, r);
+    s = hand.xy + turned(near*(.5 + .25*sin(time*1.7 + r1*6.283)))*d/r*mix(r, ring + .035*(r2 - .5)*near, fall);
+    // Quem o ponteiro atravessa é arrastado e volta balançando.
+    float along = clamp(dot(s - hand.zw, tow)/max(dot(tow, tow), 1e-4), 0., 1.);
+    vec2 off = s - hand.zw - tow*along;
+    float drag = exp(-dot(off, off)*60.)*pull.x*min(1., .3/max(length(tow), .01));
+    s += tow*drag*(.15 + .4*r3);
+    near = max(near, drag*min(.6, length(tow)*3.));
+  }
+  if (hold > .001 && firm < .5) {
+    // Segurar: um buraco negro no ponteiro. Cai primeiro quem está perto; quem foi pego gira no disco.
+    // Uns poucos vêm de qualquer distância, para o gesto responder também onde o céu é vazio.
+    float reach = r4 < .02 ? min(r, .2) : r;
+    float got = smoothstep(0., 1., clamp((hold*.8 - reach*1.3 - .2*r1)/.3, 0., 1.));
+    float a = r2*6.283 + time*(5. - 2.6*r3), wide = .06 + .17*r3*r3 + .02*hold;
+    vec2 disk = turned(.34)*vec2(cos(a), sin(a)*.36)*wide;
+    d = s - hand.xy;
+    s = hand.xy + mix(turned(got*(1. - got)*5.)*d*(1. - .08*hold*smoothstep(1., .1, r)), disk, got);
+    // O lado que vem na nossa direção brilha, como no buraco negro dos guardrails.
+    near = max(near, got); dim = mix(1., .075 - .055*cos(a), got);
+  }
+  for (int i = 0; i < ${WAVES}; i++) {
+    float age = wave[i].z, force = wave[i].w;
+    if (age >= ${FADE.toFixed(2)}) continue;
+    vec2 c = s - wave[i].xy; float m = max(length(c), .001);
+    // A frente da onda corre e perde força; atrás dela fica um tremor curto.
+    float front = (.55 + .8*force)*(1. - exp(-age*1.5)), gone = smoothstep(${FADE.toFixed(2)}, .5, age);
+    float edge = (m - front)/(.09 + .05*force), hit = exp(-edge*edge)*gone;
+    float shake = m < front ? sin((front - m)*26.)*exp(-(front - m)*6.)*gone*.15 : 0.;
+    near = max(near, hit*min(.9, .35 + force*.4));
+    if (firm > .5) continue; // a trava acende e fica no lugar
+    s += c/m*(hit*(.6 + .8*r3) + shake)*.085*force + vec2(-c.y, c.x)/m*hit*.05*force*(r2 - .3);
+    // As faíscas: uns poucos caracteres renascem no clique, voam e voltam para o lugar deles.
+    float slot = r1/.011 - float(i);
+    if (free && slot > 0. && slot < min(.7, .15 + .35*force)) {
+      float fly = (.08 + .6*r4*r4)*force*(1. - exp(-age*2.6)), a = r2*6.283 + age*(.5 + r3);
+      float home = smoothstep(.55 + .5*r3, 1.7 + .9*r3, age);
+      s = mix(wave[i].xy + vec2(cos(a), sin(a))*fly, s, home);
+      own = max(own, 1. - home); dim = mix(smoothstep(0., .07, age), 1., home); near = max(near, 1. - home);
+    }
+  }
+  // Sobre um botão, uns poucos caracteres deixam o céu e fecham a moldura dele.
+  float shut = free && r1 > .9978 ? smoothstep(0., 1., clamp((pull.z - .4*r3)/.6, 0., 1.)) : 0.;
+  if (shut > 0.) {
+    float P = 2.*(box.z + box.w), u = fract(r2 + time*.035)*P*2.; // P: meia volta
+    vec2 rim = u < 2.*box.z ? vec2(u - box.z, box.w)
+      : u < P ? vec2(box.z, box.w - (u - 2.*box.z))
+      : u < P + 2.*box.z ? vec2(box.z - (u - P), -box.w)
+      : vec2(-box.z, u - P - 2.*box.z - box.w);
+    s = box.xy + rim*(1.5 - .5*shut);
+    own = near = trim = 1.; dim = .8*shut;
+  }
+  return s;
+}
+
+// O voo: os caracteres vêm na direção da câmera e recomeçam lá no fundo.
+vec3 fly(out float light) {
+  vec3 p = p4.xyz; p.z = mod(p.z + 5. + travel*2.4 + time*.12, 9.) - 5.;
+  light = smoothstep(-5., -2.5, p.z)*smoothstep(4., 2.6, p.z); return p;
+}
+// Na cena da janela, um em cada seis caracteres fica no fundo, voando.
+bool adrift() { return c6.a > .02; }
+vec3 spot(int i) { return i == 6 && adrift() ? place[4] : place[i]; }
 
 vec3 form(int i, out float size, out float light) {
   light = 1.; vec3 p;
@@ -69,26 +190,14 @@ vec3 form(int i, out float size, out float light) {
     size = p3.w;
     return hole(p3.xyz, light);
   }
-  if (i == 4) { // o voo: os caracteres vêm na direção da câmera e recomeçam lá no fundo
-    size = p4.w; p = p4.xyz; p.z = mod(p.z + 5. + travel*2.4 + time*.12, 9.) - 5.;
-    light = smoothstep(-5., -2.5, p.z)*smoothstep(4., 2.6, p.z); return p;
-  }
-  if (i == 6) { // a janela da página, desenhada em caracteres: moldura, imagem e linhas de texto
-    size = p6.w; p = p6.xyz;
-    int part = int(c6.a*25.5 + .5);
-    if (part == 0) return p;
-    light = .75 + .25*sin(time*2. + seed*90.);
-    vec2 uv = p.xy;
-    if (part == 2) uv.y = .8;
-    if (part == 3) uv = vec2(mix(-.95, .12, p.x), mix(-.9, .68, p.y));
-    if (part == 4) uv = vec2(mix(.24, .92, p.x), .5 - p.y*1.1);
-    return vec3(uv.x*pane*1.5, uv.y*1.5, p.z);
-  }
+  if (i == 4) { size = p4.w; return fly(light); }
+  if (i == 6 && adrift()) { size = p6.w; return fly(light); }
+  if (i == 6) { size = p6.w; light = .75 + .25*sin(time*2. + seed*90.); return window(pane); }
   size = p5.w; p = tip(spin(p5.xyz, -time*.035), .7); return p;
 }
 
 void main() {
-  float w = smoothstep(0., 1., clamp(blend*1.7 - seed*.7, 0., 1.)), dusk = 1., whirl = 0.;
+  float w = smoothstep(0., 1., clamp(blend*1.7 - seed*.7, 0., 1.)), dusk = 1., whirl = 0., dance = 0.; vec3 hue = vec3(1.);
   float sa, sb, la, lb;
   vec3 a = form(from, sa, la), b = form(to, sb, lb);
   vec4 ca[7] = vec4[7](c0, c1, c2, c3, c4, c5, c6);
@@ -96,7 +205,7 @@ void main() {
   vec3 p = mix(a, b, w);
   p += arc*.55*vec3(sin(seed*61. + p.y*2.), cos(seed*47. + p.x*2.), sin(seed*83.))*(.3 + seed);
   p = tip(spin(p, mouse.x*.06*sway), mouse.y*.05*sway);
-  vec3 at = mix(place[from], place[to], w);
+  vec3 at = mix(spot(from), spot(to), w);
   int tag = int(c1.a*25.5 + .5); // no retrato: 1 é céu, 2 é a letra de uma célula
   if (from == 0 && to == 1 && tag != 1) {
     // A própria galáxia acelera o giro, mais no centro, e cada caractere se solta dela na sua hora até a letra dele.
@@ -128,13 +237,29 @@ void main() {
     a += off*vec3(.26*sin(seed*61. + time*.8), .26*cos(seed*47. + time*.7) - .12, .9*(fract(seed*43.7) - .35));
     b = tip(spin(tip(b, -.7), (1. - w)*2.6), .7);
     p = mix(a, b, w);
-    at = mix(place[from], place[to], w);
+    at = mix(spot(from), place[to], w);
+  }
+  if (goal.z > 0. && to == 6 && !adrift()) {
+    // De um projeto para o outro. Vindos da estrada, os caracteres entram direto no redemoinho.
+    bool whole = from == 6;
+    float open, gather = whole ? 1. : smoothstep(0., 1., clamp((blend*2.4 - .5*fract(seed*7.7))/.8, 0., 1.)), landed;
+    vec3 near, dest = sweep(whole ? blend : .2 + .8*blend, whole, near, landed, whirl, open);
+    whirl *= gather;
+    p = mix(a, dest, gather);
+    at = mix(place[from], near, gather);
+    w = whole ? landed : gather;
+    arc = 0.;
+    dusk = mix(1., open*(aspect < 1. ? .8 : 1.25), whirl);
+    hue = mix(vec3(1.), vec3(.4, 1., .5), whirl);
+    dance = whirl;
   }
   float depth = max(4.4 - p.z*at.z, .05);
   vec2 q = p.xy*at.z*2.35/depth;
-  gl_Position = vec4(q.x/aspect + at.x, q.y + at.y, 0., 1.);
-  float size = mix(sa, sb, w)*px*4.4/depth, pick = fract(seed*91.7);
-  bool letter = pick < .3 + .3*whirl && max(sa, sb) < 8.;
+  float firm = p3.y > 50. ? (to == 3 ? w : from == 3 ? 1. - w : 0.) : 0., near, own, dim, trim;
+  q = touched(vec2(q.x + at.x*aspect, q.y + at.y), firm, tag != 2, near, own, dim, trim);
+  gl_Position = vec4(q.x/aspect, q.y, 0., 1.);
+  float size = mix(sa, sb, w)*(1. + .35*dance)*px*4.4/depth, pick = fract(seed*91.7);
+  bool letter = pick < .3 + .3*whirl + .35*dance + .6*near && max(sa, sb) < 8.;
   glyph = letter ? floor(fract(seed*531.3 + floor(time*.4 + seed*20.)*.37)*16.) : -1.;
   gl_PointSize = clamp(size*(letter ? 11. : 2.9), letter ? 7. : 1.5, 150.);
   // Assentada no retrato, a letra da célula fica do tamanho dela, e as outras viram só brilho.
@@ -143,7 +268,14 @@ void main() {
     if (still > .5) { letter = true; glyph = floor(fract(seed*531.3)*16.); }
     gl_PointSize = mix(gl_PointSize, p1.w*at.z*240.*px*1.25, still);
   } else if (letter && tag == 0) hush = 1. - .75*still;
-  tint = mix(ca[from].rgb*la, ca[to].rgb*lb, w)*2.*dense*(1. + arc*.4)*(letter ? 1.25 : 1.)*hush*dusk;
+  // Quem é do ponteiro tem tamanho e cor próprios, venha de onde vier.
+  if (own > 0.) {
+    glyph = floor(fract(seed*531.3 + floor(time*1.5 + seed*20.)*.37)*16.);
+    gl_PointSize = mix(gl_PointSize, mix(12. + 7.*fract(seed*43.7), 7.5, trim)*px*1.5, own);
+    hush = mix(hush, 1., own);
+  }
+  tint = mix(ca[from].rgb*la, ca[to].rgb*lb, w)*2.*dense*(1. + arc*.4)*(letter ? 1.25 : 1.)*hush*dusk*hue*(1. + .25*near)*dim*mix(vec3(1.), vec3(.3, 1., .4), min(near, 1.)*.85);
+  tint = mix(tint, vec3(.17, 1., .29)*.8*dim, own);
 }`
 
 export const frag = `#version 300 es

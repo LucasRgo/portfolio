@@ -74,7 +74,7 @@ export function Attack({ ref, step, seen, reduced }: { ref: Ref<HTMLDivElement>;
         </p>
         <p className="es-denied">
           <strong>{l({ pt: '40% NEGADO', en: '40% DENIED' })}</strong>
-          <span>{l({ pt: `o limite está no código, não no LLM`, en: `the limit lives in code, not in the LLM` })}</span>
+          <span>{l({ pt: `a regra está no código, não no prompt`, en: `the rule is in the code, not in the prompt` })}</span>
         </p>
       </div>
     </div>

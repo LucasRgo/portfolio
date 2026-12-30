@@ -34,8 +34,16 @@ export function Slideshow({ images, name, thumbs = false, className = '' }: Prop
   useEffect(() => {
     const next = images[(index + 1) % images.length]
     if (!next || typeof Image === 'undefined') return
-    const img = new Image()
-    img.src = thumbs ? next.src : small(next.src)
+    // Um segundo depois, para não disputar a rede com a foto que está na tela.
+    const timer = window.setTimeout(() => {
+      const img = new Image()
+      if (thumbs) {
+        img.sizes = '(min-width: 901px) 46vw, 45vw'
+        img.srcset = `${small(next.src)} 640w, ${next.src} 1280w`
+      }
+      img.src = thumbs ? next.src : small(next.src)
+    }, 1500)
+    return () => window.clearTimeout(timer)
   }, [index, images, thumbs])
 
   const current = images[index]!
@@ -53,6 +61,8 @@ export function Slideshow({ images, name, thumbs = false, className = '' }: Prop
           <m.img
             key={current.src}
             src={thumbs ? current.src : small(current.src)}
+            srcSet={thumbs ? `${small(current.src)} 640w, ${current.src} 1280w` : undefined}
+            sizes={thumbs ? '(min-width: 901px) 46vw, 45vw' : undefined}
             alt={l(current.alt)}
             loading={index === 0 ? 'lazy' : 'eager'}
             decoding="async"

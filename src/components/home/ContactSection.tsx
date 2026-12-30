@@ -56,7 +56,7 @@ export function ContactSection() {
                   WhatsApp
                   <ArrowUpRight size={16} />
                 </a>
-                <a href={`mailto:${contact.email}`} className={buttonGhost}>
+                <a href={`mailto:${contact.email}`} target="_blank" rel="noopener noreferrer" className={buttonGhost}>
                   <Mail size={16} />
                   {contact.email}
                 </a>

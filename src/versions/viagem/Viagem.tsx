@@ -1,29 +1,41 @@
-import { useInView } from 'framer-motion'
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Fragment, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Portrait } from '@/components/brand/Portrait'
-import { HOST } from '@/components/terminal/commands'
-import { Terminal } from '@/components/terminal/Terminal'
+import { HOST } from '@/content/host'
 import { core, crew } from '@/content/crew'
-import { projects } from '@/content/projects'
+import opening from '@/content/opening.json'
+import { SLUGS } from '@/content/slugs'
+import { useInView } from '@/hooks/useInView'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import type { L10n } from '@/i18n/locale'
 import { useLocale } from '@/i18n/useLocale'
+import { whenIdle } from '@/onDemand'
 import { Shell } from '../Shell'
 import { Face } from '../espaco/Face'
 import { Pilot } from '../espaco/Pilot'
-import { Numbers } from '../espaco/ProjectBody'
+import { Numbers } from '../espaco/Numbers'
 import { Typed } from '../espaco/Typed'
 import { Sky } from '../espaco/Sky'
 import { placesFor, type View } from '../espaco/places'
+import { useSettle, type Pull } from '../espaco/useSettle'
 import { Prompt, Win } from '../espaco/Win'
+import { Flight, Terminal } from './later'
+import { LEAVE, type Swap } from './swap'
 import { END, FLIGHT, GALAXY, HOLE, PORTRAIT, SYSTEM, TILT, WINDOW, planets, center } from '../espaco/forms'
-import { between, placeOver, seatAt, seatDock, seatLabels, sit, spring } from '../espaco/helpers'
+import { between, goalOver, nearest, placeOver, seatAt, seatDock, seatLabels, sit, spring } from '../espaco/helpers'
 import { clamp, lerp, smooth } from '../gl'
 import { numbers } from '../shared'
 import { Attack } from './Attack'
 import { End } from './End'
-import { Flight } from './Flight'
+
+// O que está longe da abertura chega depois dela.
+
+declare global {
+  interface Window {
+    /** Quando o HTML começou a escrever a abertura (scripts/postbuild.mjs). */
+    typedSince?: number
+  }
+}
 
 /** A forma do céu em cada seção da página, na ordem. */
 const SCENES = [GALAXY, PORTRAIT, SYSTEM, HOLE, FLIGHT, END] as const
@@ -41,10 +53,7 @@ const stops: Array<{ section: number; label: L10n }> = [
 /** Telas de rolagem em que a primeira seção fica parada: a galáxia vira o retrato e a frase se completa. */
 const LEAD = 0.9
 /** As duas metades do slogan. Cada palavra é uma peça, porque elas voam para o topo da janela. */
-const HALVES: L10n[] = [
-  { pt: 'Código ficou barato.', en: 'Code got cheap.' },
-  { pt: 'Entender, não.', en: "Understanding didn't." },
-]
+const HALVES = opening.halves
 const SCRIPT = ['whoami'] as const
 const SHORTCUTS = ['cat mission.txt', 'agents', 'ls projects', 'help'] as const
 
@@ -66,8 +75,12 @@ function reloadedAt() {
 
 /** A viagem: a rolagem conduz, e os mesmos caracteres viram cada cenário. */
 export default function Viagem() {
-  const { l } = useLocale()
+  const { l, locale } = useLocale()
+  const [since] = useState(() => window.typedSince)
+  const [firstLocale] = useState(locale)
+  const began = locale === firstLocale ? since : undefined
   const [revealed, setRevealed] = useState(false)
+  const [shown, setShown] = useState(false)
   const [talking, setTalking] = useState(false)
   const reduced = usePrefersReducedMotion()
   const story = useRef<HTMLDivElement>(null)
@@ -80,10 +93,10 @@ export default function Viagem() {
   const [here, setHere] = useState(0)
   const photo = useRef<HTMLDivElement>(null)
   const travel = useRef(0)
+  const swap = useRef<Swap>({ at: 1 })
   const stage = useRef(-1)
-  const loose = useRef(0)
   /** Quanto a janela do terminal já abriu e quanto a conversa já caiu: seguem a rolagem com um pouco de inércia. */
-  const drift = useRef({ shown: 0, fall: 0, bare: 0 })
+  const drift = useRef({ shown: 0, fall: 0, bare: 0, kept: 1, left: 1 })
   const frame = useRef<HTMLDivElement>(null)
   const intro = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
@@ -125,11 +138,15 @@ export default function Viagem() {
   }, [open])
 
   /** O salto acontece atrás do mapa; ao fechar, os planetas já se desfazem no destino. */
+  const navigate = useNavigate()
   const land = (section: number) => {
+    // Na viagem fica o resumo; quem pede os projetos pelo mapa quer a página completa deles.
+    if (section === WORK) return void navigate('/projects')
     const el = story.current?.children[section]
     // Quem escolhe "quem sou" no mapa já chega com o terminal aberto.
-    const ahead = section === ME && !reduced ? window.innerHeight * (LEAD + (window.innerWidth > 900 ? 0.7 : 0)) : 0
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ahead, behavior: 'instant' })
+    const app = frame.current
+    if (section === ME && !reduced && app && window.innerWidth <= 900) window.scrollTo({ top: app.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.1, behavior: 'instant' })
+    else if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (section === ME && !reduced ? window.innerHeight * (LEAD + 0.7) : 0), behavior: 'instant' })
     stage.current = -1
     touch.current.picked = -1
     touch.current.stop = -1
@@ -146,27 +163,71 @@ export default function Viagem() {
     window.setTimeout(() => land(stops[i]!.section), 420)
   }
 
-  // Links de fora (case, terminal, voltar do navegador) chegam direto na seção ou no projeto.
+  // Os projetos vêm quando a abertura terminou; quem chega com destino marcado não espera.
   const { hash, key } = useLocation()
+  const [rest, setRest] = useState(Flight.arrived)
+  /** Muda quando os projetos chegam e a página ganha o tamanho final: o destino é medido de novo. */
+  const [settled, setSettled] = useState(false)
+  const arrive = useCallback(() => setSettled(true), [])
+  const bound = useRef<number | null>(null)
+  const visit = useRef('')
   useEffect(() => {
-    const back = reloadedAt()
-    if (back !== null) {
-      window.scrollTo({ top: back, behavior: 'instant' })
+    if (hash) return setRest(true)
+    // Em transição, o React monta os projetos aos poucos e a rolagem passa na frente.
+    return whenIdle(() => {
+      void Promise.all([Flight.preload(), Terminal.preload()]).finally(() => startTransition(() => setRest(true)))
+    })
+  }, [hash])
+
+  // Links de fora (case, terminal, voltar do navegador) chegam direto na seção ou no projeto, antes da pintura.
+  useLayoutEffect(() => {
+    bound.current = reloadedAt() ?? bound.current
+    if (bound.current !== null) {
+      setRest(true)
+      window.scrollTo({ top: bound.current, behavior: 'instant' })
       stage.current = -1
+      if (settled) bound.current = null
       return
     }
     const id = hash.slice(1)
-    const el = document.getElementById(projects.some((p) => p.slug === id) ? 'projects' : id)
+    if (!id && visit.current !== key) window.scrollTo({ top: 0, behavior: 'instant' })
+    visit.current = key
+    const el = document.getElementById(SLUGS.some((slug) => slug === id) ? 'projects' : id)
     if (!id || !el) return
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' })
     stage.current = -1
-  }, [hash, key])
+  }, [hash, key, settled])
 
   useEffect(() => {
     const keep = () => sessionStorage.setItem(KEPT, String(window.scrollY))
     window.addEventListener('pagehide', keep)
     return () => window.removeEventListener('pagehide', keep)
   }, [])
+
+  /** Onde a página desliza sozinha: nos trechos sem texto e na chegada de cada seção (`next` é a distância até ela). */
+  const pulls = useCallback((): Pull[] => {
+    const sections = [...(story.current?.children ?? [])] as HTMLElement[]
+    if (map.current.goal || sections.length <= FINAL) return []
+    const { innerHeight: height, innerWidth: width, scrollY: y } = window
+    const still = sections[0]!.firstElementChild!.clientHeight || height
+    const top = sections.map((el) => el.getBoundingClientRect().top + y)
+    const wide = width > 900
+    const land = (i: number): Pull => [top[i]! - height * 0.2, top[i]!, top[i]!, null]
+    /** A seção anterior já se apagou e a próxima ainda não chegou. */
+    const empty = (i: number, from: number, back: number): Pull[] => [
+      [top[i]! - height * from, top[i]! - height * 0.45, top[i]!, top[i]! - height * back],
+      [top[i]! - height * 0.45, top[i]!, top[i]!, null],
+    ]
+    const met = still * (LEAD + (wide ? 0.26 : 0.02))
+    return [
+      [still * 0.53, met, met, still * 0.05],
+      ...(wide ? empty(AGENTS, 1.3, 1.5) : [[top[AGENTS]! - height * 0.98, top[AGENTS]!, top[AGENTS]!, null] as Pull]),
+      land(GUARD),
+      land(WORK),
+      ...empty(FINAL, 1.4, 1.62),
+    ]
+  }, [])
+  const calm = useSettle(pulls, reduced)
 
   const pose = useCallback(
     (view: View) => {
@@ -197,8 +258,10 @@ export default function Viagem() {
       const ease = (rate: number) => (jump ? 1 : 1 - Math.exp(-delta * rate))
       // Nos projetos os caracteres deixam a janela e voltam para ela no fim, para a galáxia nascer dali.
       const after = tops[FINAL]! / height
-      const free = ((v: number) => (mapped ? Math.round(v) : v))(smooth(0.05, 0.42, -(tops[WORK] ?? 0) / height) * smooth(1.6, 2, after))
       if (target > WORK && target < FINAL && !reduced && !mapped) target = WORK + clamp((1.22 - after) / 0.95)
+      // Parou de rolar: os caracteres terminam a forma mais próxima sem mexer na página.
+      const idle = calm.current && !reduced && !mapped
+      if (idle) target = Math.round(target)
       const was = stage.current
       // Num salto longo (Home, End, rajada) cada forma ainda dura uns quadros, em vez de piscar.
       // O redemoinho tem um tempo mínimo: uma rolada só não pode engolir a melhor transição da página.
@@ -210,18 +273,12 @@ export default function Viagem() {
       const whole = reduced || !wide || next > 1.5
       drift.current.bare = whole ? 0 : jump ? 1 : Math.min(1, drift.current.bare + delta / 0.8)
       if (!jump && wide && was <= 1 && now > 1 && target < AGENTS + 0.5 && drift.current.bare < 1) now = 1
-      // Nos projetos o céu tem duas formas (janela e voo). Ele só entra ou sai por uma ponta com a forma dela pronta.
-      if (!jump && was < WORK + 0.02 && now > WORK && loose.current > 0.02) now = WORK
-      if (!jump && was > WORK - 0.02 && now < WORK && loose.current > 0.02) now = WORK
-      if (jump) loose.current = free
-      else if (Math.abs(now - WORK) < 0.02) loose.current = lerp(loose.current, target === WORK ? free : 0, ease(9))
-      else loose.current = 0
       stage.current = now
       // O mapa só abre com os caracteres assentados numa forma, para nada saltar.
       const here = Math.round(now)
-      const form = here === WORK && loose.current < 0.5 && !reduced ? WINDOW : SCENES[here]!
+      const form = here === WORK && !reduced ? WINDOW : SCENES[here]!
       if (reduced) m.at = m.goal
-      else if (!m.goal || (Math.abs(now - here) < 0.02 && (here !== WORK || Math.abs(loose.current - free) < 0.02))) m.at = clamp(m.at + (m.goal ? delta : -delta) / 0.9)
+      else if (!m.goal || Math.abs(now - here) < 0.02) m.at = clamp(m.at + (m.goal ? delta : -delta) / 0.9)
       const chart = smooth(0, 1, m.at)
       setHere(here)
 
@@ -245,16 +302,31 @@ export default function Viagem() {
         card.style.opacity = String(seen)
         card.style.visibility = seen ? 'visible' : 'hidden'
         setRevealed(reduced || (now > 0.93 && whole))
+        setShown(reduced || (now > 0.8 && now < 1.12))
       }
       // Projetos: a janela de verdade só aparece quando os caracteres terminam de montá-la.
       const host = sections[WORK]?.querySelector<HTMLElement>('[data-land]')
       let pane = 1
+      let cross: { from: DOMRect; to: DOMRect; blend: number } | null = null
       if (host) {
-        const card = host.firstElementChild!.getBoundingClientRect()
+        const frame = host.querySelector<HTMLElement>('.es-win')!
+        const card = frame.getBoundingClientRect()
         // A janela se apaga e os caracteres pousados nela ficam, parados na tela, até se soltarem.
         const box = new DOMRect(card.x, card.y + (reduced ? 0 : clamp(1 - after) * height), card.width, card.height)
-        const stay = reduced ? 1 : (1 - smooth(1.6, 1.25, after) * (1 - smooth(0.02, 0.3, loose.current))) * (1 - smooth(WORK + 0.02, WORK + 0.12, now))
+        const kept = idle && after > 1.4 ? 1 : 1 - smooth(1.6, 1.25, after)
+        drift.current.kept = jump ? kept : lerp(drift.current.kept, kept, ease(12))
+        const stay = reduced ? 1 : drift.current.kept * (1 - smooth(WORK + 0.02, WORK + 0.12, now))
         const seen = reduced ? 1 : smooth(0.8, 1, now - WORK + 1) * stay
+        // Troca de projeto: a janela se apaga, os caracteres dela atravessam a tela e montam a do outro lado.
+        const change = swap.current
+        const about = host.querySelector<HTMLElement>('.es-about')!
+        const busy = !reduced && change.at < 1 && !!change.from
+        const landed = !!change.landed
+        frame.style.opacity = busy ? String(landed ? smooth(0.86, 1, change.at) : 1 - smooth(0, LEAVE, change.at)) : ''
+        about.style.opacity = busy ? String(landed ? smooth(0.42, 0.8, change.at) : 1 - smooth(0, LEAVE, change.at)) : ''
+        about.style.transform = busy && landed ? `translateY(${(1 - smooth(0.42, 0.9, change.at)) * 22}px)` : ''
+        if (busy) cross = { from: change.from!, to: landed ? box : change.from!, blend: landed ? clamp((change.at - LEAVE) / (0.94 - LEAVE)) : 0 }
+        else change.box = box
         host.style.opacity = String(seen)
         host.style.visibility = seen > 0.02 ? 'visible' : 'hidden'
         const list = host.previousElementSibling as HTMLElement
@@ -267,14 +339,16 @@ export default function Viagem() {
         const shown = reduced || !wide ? 1 : lerp(drift.current.shown, smooth(-0.14, 0.24, past) * smooth(0.66, 0.96, now), ease(9))
         drift.current.shown = shown
         intro.current.style.opacity = String(wide ? smooth(0.65, 1, shown) : 1)
-        const left = reduced || !wide ? 1 : smooth(1.12, 1.42, next)
+        const open = reduced || !wide || (idle && next > 1.3) ? 1 : smooth(1.12, 1.42, next)
+        const left = jump ? open : lerp(drift.current.left, open, ease(12))
+        drift.current.left = left
         intro.current.parentElement!.style.opacity = String(left)
         intro.current.inert = shown < 0.5 || left < 0.5
         if (frame.current) {
           frame.current.style.opacity = String(shown * left)
           frame.current.style.transform = `scale(${0.96 + shown * 0.04})`
         }
-        if (wide ? shown > 0.6 : intro.current.getBoundingClientRect().top < height * 0.72) setTalking(true)
+        if (wide ? shown > 0.6 : intro.current.getBoundingClientRect().top < height * 0.72) startTransition(() => setTalking(true))
       }
       // A frase: a segunda metade se escreve quando o rosto aparece, e as duas voam juntas para dentro da janela.
       const h1 = title.current
@@ -341,7 +415,11 @@ export default function Viagem() {
       const hole = sections[GUARD]?.getBoundingClientRect()
       const talk = chat.current
       if (talk && hole && !reduced && hole.top < height && hole.bottom > 0) {
-        const fall = lerp(drift.current.fall, clamp((height * 0.02 - hole.top) / (hole.height - height * 1.4)), ease(12))
+        const asked = clamp((height * 0.02 - hole.top) / (hole.height - height * 1.4))
+        // Parada no meio da queda, a conversa volta inteira para ser lida ou termina de cair.
+        const rest = !idle || asked < 0.2 ? asked : asked < 0.45 ? 0.2 : Math.max(asked, 0.72)
+        const pull = (rest - drift.current.fall) * ease(12)
+        const fall = drift.current.fall + (idle ? clamp(pull, -delta * 0.45, delta * 0.45) : pull)
         drift.current.fall = fall
         const home = talk.getBoundingClientRect()
         const cx = width * (0.5 + place[HOLE * 3]! / 2) - home.left
@@ -370,15 +448,20 @@ export default function Viagem() {
       const onSystem = Math.max(chart, clamp(1 - Math.abs(now - AGENTS)))
       // Colado em algo da página (planetas, retrato, janela), o céu não inclina com o mouse.
       const near = (section: number) => clamp(1 - Math.abs(now - section))
-      const pinned = Math.max(onSystem, near(ME), near(WORK) * (1 - loose.current))
+      const pinned = Math.max(onSystem, near(ME), near(WORK))
       const common = { place, travel: travel.current, pane, heat: t.heat, tilt, sway: 1 - pinned, light: 1 + flash * 0.9 }
       if (chart) return { ...common, from: form, to: SYSTEM, blend: chart }
       const i = Math.min(FINAL - 1, Math.floor(now + 0.02))
       const blend = clamp(now - i)
-      if (i === WORK && blend < 0.02 && !reduced) return { ...common, from: WINDOW, to: FLIGHT, blend: loose.current }
+      if (i === WORK && blend < 0.02 && !reduced) {
+        if (cross) {
+          placeOver(place, WINDOW, cross.from, view)
+          return { ...common, pane: cross.from.width / cross.from.height, goal: goalOver(cross.to, view), from: WINDOW, to: WINDOW, blend: cross.blend }
+        }
+      }
       return { ...common, from: i === WORK && !reduced ? WINDOW : SCENES[i]!, to: i + 1 === WORK && !reduced ? WINDOW : SCENES[i + 1]!, blend }
     },
-    [reduced],
+    [reduced, calm],
   )
 
   return (
@@ -421,10 +504,10 @@ export default function Viagem() {
             }}
             type="button"
             aria-pressed={agent === i}
-            aria-label={l(a.role)}
+            aria-label={l(a.short) === l(a.role) ? undefined : `${l(a.short)}: ${l(a.role)}`}
             onPointerEnter={() => (touch.current.over = i)}
             onPointerLeave={() => (touch.current.over = -1)}
-            onClick={() => choose(i)}
+            onClick={(e) => choose(e.detail ? nearest(labels.current, e.clientX, e.clientY, i) : i)}
           >
             <span>{l(a.short)}</span>
           </button>
@@ -440,7 +523,7 @@ export default function Viagem() {
                     <Fragment key={word}>
                       {i > 0 && ' '}
                       <span className="es-piece">
-                        <Typed text={word} on={!k || answer} after={i * 190} />
+                        <Typed text={word} on={!k || answer} after={i * 190} since={k ? undefined : began} />
                       </span>
                     </Fragment>
                   ))}{' '}
@@ -448,15 +531,9 @@ export default function Viagem() {
               ))}
             </h1>
             <p>
-              <Typed
-                after={250}
-                text={l({
-                  pt: 'Sou Lucas R. Goveia. Esta galáxia é feita de código. Chegue perto: cada estrela é um caractere, e escrever mais um custa quase nada.',
-                  en: "I'm Lucas R. Goveia. This galaxy is made of code. Look closer: every star is a character, and writing one more costs next to nothing.",
-                })}
-              />
+              <Typed after={250} since={began} text={l(opening.lead)} />
             </p>
-            <Prompt>{l({ pt: 'role, ou toque no robô', en: 'scroll, or tap the robot' })}</Prompt>
+            <Prompt since={began}>{l(opening.prompt)}</Prompt>
           </div>
         </section>
 
@@ -471,7 +548,7 @@ export default function Viagem() {
               </div>
               <div className="es-stand">
                 <div ref={photo} className="es-photo">
-                  <Portrait melt revealed={revealed} sizes="(min-width: 900px) 480px, 92vw" className="size-full rounded-lg" />
+                  <Portrait melt revealed={revealed} awake={shown} sizes="(min-width: 900px) 480px, 92vw" className="size-full rounded-lg" />
                 </div>
               </div>
               <div className="es-intro">
@@ -551,7 +628,7 @@ export default function Viagem() {
         </section>
 
         <section id="projects" className="es-part" aria-label={l({ pt: 'Projetos', en: 'Projects' })}>
-          <Flight travel={travel} reduced={reduced} />
+          {rest ? <Flight swap={swap} reduced={reduced} onArrive={arrive} /> : <div className="es-flight" />}
         </section>
 
         <section id="contact" className="es-part es-end">

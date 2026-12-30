@@ -1,3 +1,4 @@
+import { caseHref } from '@/content/slugs'
 import { Link } from 'react-router-dom'
 import { CountUp } from '@/components/motion/CountUp'
 import { useSpotlight } from '@/components/motion/useSpotlight'
@@ -76,7 +77,7 @@ export function ProjectCard({ project, index, variant = 'compact' }: Props) {
   const spotlight = useSpotlight<HTMLElement>()
   const name = l(project.name)
   const titleId = `project-${project.slug}`
-  const href = `/projects/${project.slug}`
+  const href = caseHref(project.slug)
   const featured = variant === 'featured'
   const number = String(index + 1).padStart(2, '0')
   const interactiveMedia =

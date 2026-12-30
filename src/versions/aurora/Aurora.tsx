@@ -1,3 +1,4 @@
+import { caseHref } from '@/content/slugs'
 import './aurora.css'
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -236,7 +237,7 @@ export default function Aurora() {
             </div>
             <div>
               <h3>
-                <Link to={`/projects/${p.slug}`}>{l(p.name)}</Link>
+                <Link to={caseHref(p.slug)}>{l(p.name)}</Link>
               </h3>
               <p>{l(p.summary)}</p>
               <p className="au-role">{l(p.role)}</p>

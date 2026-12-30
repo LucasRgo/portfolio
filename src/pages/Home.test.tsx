@@ -21,7 +21,7 @@ describe('Home', () => {
     expect(titles).toHaveLength(projects.length)
     expect(titles[0]).toHaveTextContent('OiThaísa')
     for (const p of projects) {
-      expect(within(section).getByRole('link', { name: p.name.en })).toHaveAttribute('href', `/projects/${p.slug}`)
+      expect(within(section).getByRole('link', { name: p.name.en })).toHaveAttribute('href', `/projects#${p.slug}`)
     }
   })
 
@@ -44,7 +44,7 @@ describe('Home', () => {
     const section = screen.getByRole('region', { name: 'O mesmo problema, em 3D' })
     for (const scene of channelScenes) {
       expect(projects.some((p) => p.slug === scene.slug)).toBe(true)
-      expect(within(section).getByRole('link', { name: new RegExp(scene.work.pt) })).toHaveAttribute('href', `/projects/${scene.slug}`)
+      expect(within(section).getByRole('link', { name: new RegExp(scene.work.pt) })).toHaveAttribute('href', `/projects#${scene.slug}`)
     }
   })
 
@@ -61,7 +61,7 @@ describe('Home', () => {
     const user = userEvent.setup()
     renderApp('/v/classica', 'en')
     await user.click(screen.getByRole('button', { name: 'Play the AgendAI video' }))
-    const dialog = screen.getByRole('dialog', { name: 'Media viewer' })
+    const dialog = await screen.findByRole('dialog', { name: 'Media viewer' }, { timeout: 5000 })
     expect(dialog.querySelector('iframe')?.getAttribute('src')).toContain('youtube-nocookie.com/embed/cIUXZlHVqK0')
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -72,14 +72,14 @@ describe('Home', () => {
     renderApp('/v/classica', 'en')
     const stack = screen.getByRole('region', { name: 'Stack' })
     await user.click(within(stack).getByRole('button', { name: 'pgvector' }))
-    expect(await within(stack).findByRole('link', { name: 'projects/qualityai' })).toHaveAttribute('href', '/projects/qualityai')
+    expect(await within(stack).findByRole('link', { name: 'projects/qualityai' })).toHaveAttribute('href', '/projects#qualityai')
   })
 
   it('trocar o idioma no cabeçalho traduz a página', async () => {
     const user = userEvent.setup()
     renderApp('/v/classica', 'pt')
     expect(screen.getByRole('heading', { name: 'Projetos em destaque' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'English' }))
+    await user.click(screen.getByRole('button', { name: 'EN, English' }))
     expect(screen.getByRole('heading', { name: 'Selected work' })).toBeInTheDocument()
   })
 

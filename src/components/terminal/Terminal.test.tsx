@@ -6,8 +6,8 @@ import { Providers } from '@/Providers'
 import { Terminal } from './Terminal'
 
 function Where() {
-  const { pathname } = useLocation()
-  return <p data-testid="where">{pathname}</p>
+  const { pathname, hash } = useLocation()
+  return <p data-testid="where">{pathname + hash}</p>
 }
 
 function setup(locale: 'pt' | 'en' = 'en') {
@@ -56,7 +56,7 @@ describe('<Terminal />', () => {
   it('open <slug> navega para a página do case', async () => {
     const user = setup()
     await user.type(screen.getByLabelText(/type a terminal command/i), 'open audit{Enter}')
-    expect(screen.getByTestId('where')).toHaveTextContent('/projects/audit')
+    expect(screen.getByTestId('where')).toHaveTextContent('/projects#audit')
   })
 
   it('os atalhos rodam comandos com um clique', async () => {

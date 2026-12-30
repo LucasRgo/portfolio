@@ -1,9 +1,10 @@
 import { m } from 'framer-motion'
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { Diagram, DiagramNode, NodeKind } from '@/content/types'
+import { useMedia } from '@/hooks/useMedia'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
-import { anchor, type Box } from './geometry'
+import { anchor, upright, type Box } from './geometry'
 
 const NODE_STYLE: Record<NodeKind, string> = {
   actor: 'fill-elevated stroke-line',
@@ -29,7 +30,8 @@ function NodeShape({ node, label, detail, scopeLabel, index, state, interactive,
   const lines = label.split('\n')
   const lineHeight = 17
   const blockHeight = lines.length * lineHeight + (detail ? 16 : 0)
-  const top = node.y + node.h / 2 - blockHeight / 2 + 13
+  // A etiqueta ocupa o alto da caixa: o texto desce para não encostar nela.
+  const top = node.y + node.h / 2 - blockHeight / 2 + (node.mine ? 17 : 13)
   const cx = node.x + node.w / 2
 
   return (
@@ -91,8 +93,10 @@ interface Props {
   interactive?: boolean
 }
 
-export function ArchDiagram({ diagram, className = '', interactive = false }: Props) {
+export function ArchDiagram({ diagram: wide, className = '', interactive = false }: Props) {
   const { l, t } = useLocale()
+  const narrow = useMedia('(max-width: 640px)') && interactive
+  const diagram = useMemo(() => (narrow ? upright(wide) : wide), [narrow, wide])
   const reduced = usePrefersReducedMotion()
   const [hovered, setHovered] = useState<string | null>(null)
   const uid = useId().replace(/:/g, '')
@@ -114,6 +118,7 @@ export function ArchDiagram({ diagram, className = '', interactive = false }: Pr
 
   return (
     <m.svg
+      key={narrow ? 'de pé' : 'deitado'}
       viewBox={`0 0 ${diagram.width} ${diagram.height}`}
       role="img"
       aria-labelledby={`${titleId} ${descId}`}
@@ -136,7 +141,7 @@ export function ArchDiagram({ diagram, className = '', interactive = false }: Pr
       {(diagram.groups ?? []).map((g) => (
         <m.g key={g.id} variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6 } } }}>
           <rect x={g.x} y={g.y} width={g.w} height={g.h} rx={16} className="fill-bg/40 stroke-line" strokeWidth={1.25} strokeDasharray="6 5" />
-          <text x={g.x + 14} y={g.y + 20} className="fill-muted text-[12px]">
+          <text x={g.x + 14} y={narrow && diagram.tall ? g.y + g.h - 12 : g.y + 20} className="fill-muted text-[12px]">
             {l(g.label)}
           </text>
         </m.g>

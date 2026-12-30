@@ -1,13 +1,14 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Portrait } from '@/components/brand/Portrait'
 import { banner } from '@/content/banner'
+import { HOST } from '@/content/host'
 import { profile } from '@/content/profile'
 import { projects } from '@/content/projects'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
 import { themeLabel } from '@/theme/themes'
 import { useTheme } from '@/theme/useTheme'
-import { HOST, type RichId } from './commands'
+import type { RichId } from './commands'
 
 const delay = (i: number, d = 0) => ({ '--i': i, '--d': `${d}ms` }) as CSSProperties
 

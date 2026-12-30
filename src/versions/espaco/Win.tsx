@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { HOST } from '@/components/terminal/commands'
+import { HOST } from '@/content/host'
 import { Face } from './Face'
 import { Typed } from './Typed'
 
@@ -9,7 +9,7 @@ export function Win({ path, typing = true, aside, className = '', children }: { 
     <div className={`es-win ${className}`}>
       <div className="es-bar">
         <Face />
-        <Typed text={path} on={typing} />
+        <Typed text={path} since={typing ? undefined : -9999} />
         {aside}
       </div>
       {children}
@@ -17,10 +17,10 @@ export function Win({ path, typing = true, aside, className = '', children }: { 
   )
 }
 
-export function Prompt({ children, user = `lucas@${HOST}` }: { children: string; user?: string }) {
+export function Prompt({ children, user = `lucas@${HOST}`, since }: { children: string; user?: string; since?: number }) {
   return (
     <p className="es-prompt">
-      <span>{user}:~$</span> <Typed text={children} after={700} />
+      <span>{user}:~$</span> <Typed text={children} after={700} since={since} />
     </p>
   )
 }

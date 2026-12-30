@@ -33,6 +33,9 @@ export function useReadyToType(field: RefObject<HTMLInputElement | null>, on = t
       { threshold: 0.9 },
     )
     seen.observe(el)
+    // Quem já passou por aqui com o Tab não é puxado de volta.
+    const visited = () => (done = true)
+    el.addEventListener('focus', visited)
 
     const onKey = (e: KeyboardEvent) => {
       if (e.target !== el || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
@@ -48,6 +51,7 @@ export function useReadyToType(field: RefObject<HTMLInputElement | null>, on = t
     return () => {
       window.clearInterval(timer)
       seen.disconnect()
+      el.removeEventListener('focus', visited)
       window.removeEventListener('keydown', onKey)
     }
   }, [field, on])

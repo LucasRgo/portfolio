@@ -1,9 +1,11 @@
+import { caseHref } from '@/content/slugs'
 import { agents, channelLabel } from '@/content/agents'
 import { portrait } from '@/content/ascii'
 import { banner } from '@/content/banner'
 import { certs } from '@/content/certs'
 import { contact, whatsappUrl } from '@/content/contact'
 import { freelance } from '@/content/freelance'
+import { HOST } from '@/content/host'
 import { lab } from '@/content/lab'
 import { GALLERIES, PLAYABLE, galleryFor, videoFor } from '@/content/media'
 import { profile } from '@/content/profile'
@@ -15,9 +17,6 @@ import { ACHIEVEMENTS, progressBar, type AchievementId } from '@/fx/achievements
 import { htmlLang, isLocale, type Locale } from '@/i18n/locale'
 import { format, ui, type UIStrings } from '@/i18n/ui'
 import { THEMES, isThemeId, themeLabel, type ThemeId } from '@/theme/themes'
-
-/** Nome da máquina no prompt: o @ do Lucas é o Sommelier de Código. */
-export const HOST = 'sommelierdecodigo'
 
 export type Tone = 'fg' | 'muted' | 'accent' | 'info' | 'warn' | 'danger' | 'heading'
 
@@ -181,7 +180,7 @@ function ls(arg: string | undefined, ctx: CommandContext): CommandResult {
         [
           s('agents/', 'info', { to: '/#agents' }),
           s('  '),
-          s('projects/', 'info', { to: '/#projects' }),
+          s('projects/', 'info', { to: '/projects' }),
           s('  '),
           s('lab/', 'info', { to: '/#lab' }),
           s('  '),
@@ -197,20 +196,20 @@ function ls(arg: string | undefined, ctx: CommandContext): CommandResult {
     }
   }
   if (dir === 'agents' || dir === 'agentes') return agentsCmd(undefined, ctx)
-  if (dir === 'projects') return listing(projects, ctx.locale, '/projects/')
+  if (dir === 'projects') return listing(projects, ctx.locale, '/projects#')
   if (dir === 'lab') return listing(lab, ctx.locale)
   if (dir === 'freelance') return listing(freelance, ctx.locale)
   return fail(format(ctx.t.terminal.noSuchDir, { dir: arg ?? '' }))
 }
 
-function contactLines(): CommandResult {
+function contactLines(ctx: CommandContext): CommandResult {
   return {
     lines: [
       [s('email     ', 'muted'), s(contact.email, 'accent', { href: `mailto:${contact.email}` })],
       [s('linkedin  ', 'muted'), s(contact.linkedin.href.replace('https://www.', ''), 'accent', { href: contact.linkedin.href })],
       [s('github    ', 'muted'), s(contact.github.href.replace('https://', ''), 'accent', { href: contact.github.href })],
       [s('instagram ', 'muted'), s(contact.instagram.handle, 'accent', { href: contact.instagram.href })],
-      [s('whatsapp  ', 'muted'), s('wa.me', 'accent', { href: whatsappUrl(contact.whatsapp.message.pt) })],
+      [s('whatsapp  ', 'muted'), s('wa.me', 'accent', { href: whatsappUrl(contact.whatsapp.message[ctx.locale]) })],
     ],
   }
 }
@@ -218,7 +217,7 @@ function contactLines(): CommandResult {
 function cat(arg: string | undefined, ctx: CommandContext): CommandResult {
   if (!arg) return fail(format(ctx.t.terminal.usage, { usage: USAGE.cat! }))
   const name = stripDir(arg)
-  if (name === 'contact') return contactLines()
+  if (name === 'contact') return contactLines(ctx)
   if (name === 'mission.txt' || name === 'mission') return mission(ctx)
   if (name === 'resume.pdf' || name === 'resume') return resume(ctx)
   const found = findEntry(name)
@@ -245,7 +244,7 @@ function cat(arg: string | undefined, ctx: CommandContext): CommandResult {
   for (const stat of p.stats ?? []) {
     lines.push([s('  ▸ ', 'accent'), s(`${stat.prefix ?? ''}${stat.value}${stat.suffix ?? ''} `, 'accent'), s(stat.label[locale], 'muted')])
   }
-  lines.push([s('→ ', 'accent'), s(t.terminal.openCase, 'accent', { to: `/projects/${p.slug}` })])
+  lines.push([s('→ ', 'accent'), s(t.terminal.openCase, 'accent', { to: caseHref(p.slug) })])
   return { lines }
 }
 
@@ -255,7 +254,7 @@ function open(arg: string | undefined, ctx: CommandContext): CommandResult {
   const found = findEntry(slug)
   if (!found) return fail(format(ctx.t.terminal.noSuchFile, { file: arg }))
   if (found.kind === 'side') return say(ctx.t.terminal.noCase, 'warn')
-  const to = `/projects/${slug}`
+  const to = caseHref(slug)
   return { lines: [[s(format(ctx.t.terminal.opening, { target: to }), 'muted')]], effect: { type: 'navigate', to } }
 }
 
@@ -373,7 +372,7 @@ function top(ctx: CommandContext): CommandResult {
       [s(ctx.t.terminal.topHeader, 'heading')],
       ...projects.map((p, i) => [
         s(String(100 + i).padEnd(5), 'muted'),
-        s(p.slug.padEnd(14), 'accent', { to: `/projects/${p.slug}` }),
+        s(p.slug.padEnd(14), 'accent', { to: caseHref(p.slug) }),
         s(p.status ? `● ${p.status.label[ctx.locale]}` : '○', p.status?.tone === 'live' ? 'accent' : 'muted'),
       ]),
     ],
@@ -551,7 +550,7 @@ export function runCommand(input: string, ctx: CommandContext): CommandResult {
     case 'lang':
       return lang(arg, ctx)
     case 'contact':
-      return contactLines()
+      return contactLines(ctx)
     case 'email':
       return {
         lines: [[s(format(ctx.t.terminal.copied, { email: contact.email }), 'accent')]],

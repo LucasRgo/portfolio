@@ -3,6 +3,7 @@ import type { Project } from '../types'
 export const detection: Project = {
   slug: 'detection',
   name: { pt: 'Detecção de objetos em tempo real', en: 'Real time object detection' },
+  short: { pt: 'Detecção', en: 'Detection' },
   org: { pt: 'Projeto pessoal', en: 'Personal project' },
   category: { pt: 'Visão computacional em vídeo', en: 'Computer vision on video' },
   summary: {

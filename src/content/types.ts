@@ -85,12 +85,16 @@ export interface Diagram {
   nodes: DiagramNode[]
   edges: DiagramEdge[]
   groups?: DiagramGroup[]
+  /** Lugar de cada bloco na tela estreita: [x, y, w, h]. Sem isso, o diagrama deitado é virado de pé. */
+  tall?: { width: number; height: number; at: Record<string, [x: number, y: number, w: number, h: number]> }
 }
 
 /* ---------- Projetos ---------- */
 
 export interface Project {
   slug: string
+  /** Nome curto, para a lista de projetos. */
+  short?: L10n
   name: L10n
   aka?: L10n
   org: L10n

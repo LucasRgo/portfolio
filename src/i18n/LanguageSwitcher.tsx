@@ -15,7 +15,7 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
             key={code}
             type="button"
             lang={code === 'pt' ? 'pt-BR' : 'en'}
-            aria-label={NAMES[code]}
+            aria-label={`${code.toUpperCase()}, ${NAMES[code]}`}
             aria-pressed={active}
             onClick={() => setLocale(code)}
             className={`rounded px-2 py-1 uppercase transition-colors ${

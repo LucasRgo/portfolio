@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { ArrowRight, Close } from '@/components/ui/icons'
 import type { MediaItem } from '@/content/media'
 import { useLocale } from '@/i18n/useLocale'
+import { useModal } from './useModal'
 
 interface Props {
   items: MediaItem[]
@@ -22,14 +23,17 @@ export function MediaViewer({ items, index, onIndex, onClose }: Props) {
   const open = items.length > 0
   const item = items[index]
   const closeRef = useRef<HTMLButtonElement>(null)
-  const returnFocus = useRef<HTMLElement | null>(null)
+  const dialog = useRef<HTMLDivElement>(null)
+  useModal(dialog, open)
 
   const step = useCallback((delta: number) => onIndex((index + delta + items.length) % items.length), [index, items.length, onIndex])
 
   useEffect(() => {
+    if (open) closeRef.current?.focus()
+  }, [open])
+
+  useEffect(() => {
     if (!open) return
-    returnFocus.current = document.activeElement as HTMLElement | null
-    closeRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowRight' && items.length > 1) step(1)
@@ -40,7 +44,6 @@ export function MediaViewer({ items, index, onIndex, onClose }: Props) {
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
-      returnFocus.current?.focus?.()
     }
   }, [open, items.length, onClose, step])
 
@@ -48,6 +51,7 @@ export function MediaViewer({ items, index, onIndex, onClose }: Props) {
     <AnimatePresence>
       {open && item && (
         <m.div
+          ref={dialog}
           role="dialog"
           aria-modal="true"
           aria-label={t.fx.lightbox}

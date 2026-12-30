@@ -15,11 +15,22 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  worker: { format: 'es' },
   build: {
+    // O pós build lê a lista de arquivos para adiantar o que cada página usa, e depois a apaga.
+    manifest: true,
+    // `await` no topo do main.tsx; navegadores a partir de 2022.
+    target: ['es2022', 'chrome89', 'firefox89', 'safari15'],
     rollupOptions: {
       output: {
-        // Bibliotecas mudam pouco: num chunk próprio, o cache sobrevive aos deploys de conteúdo.
-        manualChunks: (id) => (/node_modules\/(react|react-dom|react-router|framer-motion|motion-)/.test(id) ? 'vendor' : undefined),
+        // Bibliotecas mudam pouco: em chunks próprios, o cache sobrevive aos deploys de conteúdo. A de animação
+        // fica separada, porque a página principal abre sem ela.
+        manualChunks: (id) =>
+          /node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)
+            ? 'vendor'
+            : /node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)
+              ? 'motion'
+              : undefined,
       },
     },
   },

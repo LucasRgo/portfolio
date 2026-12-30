@@ -13,3 +13,6 @@ export const projects: Project[] = [oithaisa, qualityai, growthflix, audit, agen
 export function getProject(slug: string | undefined): Project | undefined {
   return projects.find((p) => p.slug === slug)
 }
+
+/** De que lado fica o vídeo: alterna a cada projeto, e o resumo fica do outro. */
+export const sideOf = (project: Project) => (projects.indexOf(project) % 2 ? 'right' : 'left')

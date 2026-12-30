@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { FxName } from '@/components/terminal/commands'
-import { TerminalDock } from '@/components/terminal/TerminalDock'
 import type { MediaItem } from '@/content/media'
-import { projects } from '@/content/projects'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
+import { onDemand } from '@/onDemand'
 import { useTheme } from '@/theme/useTheme'
 import { ACHIEVEMENTS, ACHIEVEMENTS_KEY, CASES_KEY, caseAchievements, parseStored, parseStringList, type AchievementId } from './achievements'
-import { BootScreen } from './BootScreen'
 import { FxContext, type FxContextValue, type Toast } from './FxContext'
-import { MatrixRain } from './MatrixRain'
-import { MediaViewer } from './MediaViewer'
 import { readStore, writeStore } from './storage'
-import { Toasts } from './Toasts'
-import { Train } from './Train'
 import { useKonami } from './useKonami'
 
 function isTyping(target: EventTarget | null): boolean {
@@ -21,8 +15,9 @@ function isTyping(target: EventTarget | null): boolean {
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)
 }
 
-/** `boot={false}` pula a tela de inicialização (as versões em teste têm a própria abertura). */
-export function FxProvider({ children, boot = true }: { children: ReactNode; boot?: boolean }) {
+const Overlays = onDemand(() => import('./Overlays').then((m) => m.default))
+
+export function FxProvider({ children }: { children: ReactNode }) {
   const { l, t, locale } = useLocale()
   const { theme } = useTheme()
   const reducedMotion = usePrefersReducedMotion()
@@ -90,11 +85,11 @@ export function FxProvider({ children, boot = true }: { children: ReactNode; boo
   const closeTerminal = useCallback(() => setTerminal((prev) => ({ ...prev, open: false })), [])
 
   const visitCase = useCallback(
-    (slug: string) => {
+    (slug: string, total: number) => {
       const read = new Set(parseStringList(readStore('local', CASES_KEY)))
       read.add(slug)
       writeStore('local', CASES_KEY, JSON.stringify([...read]))
-      for (const id of caseAchievements(read.size, projects.length)) unlock(id)
+      for (const id of caseAchievements(read.size, total)) unlock(id)
     },
     [unlock],
   )
@@ -149,20 +144,27 @@ export function FxProvider({ children, boot = true }: { children: ReactNode; boo
   const setMediaIndex = useCallback((index: number) => setMedia((prev) => ({ ...prev, index })), [])
   const closeMedia = useCallback(() => setMedia({ items: [], index: 0 }), [])
 
+  // Chamadas uma vez, as janelas ficam montadas para poderem sair animadas.
+  const asked = terminal.open || media.items.length > 0 || toasts.length > 0 || !!effect
+  const [called, setCalled] = useState(false)
+  if (asked && !called) setCalled(true)
+
   return (
     <FxContext.Provider value={value}>
       {children}
-      <TerminalDock key={terminal.key} open={terminal.open} command={terminal.command} onClose={closeTerminal} />
-      <MediaViewer
-        items={media.items}
-        index={media.index}
-        onIndex={setMediaIndex}
-        onClose={closeMedia}
-      />
-      {effect === 'matrix' && <MatrixRain onDone={endEffect} />}
-      {effect === 'sl' && <Train onDone={endEffect} />}
-      <Toasts toasts={toasts} onDismiss={dismiss} />
-      {boot && <BootScreen disabled={reducedMotion} />}
+      {called && (
+        <Overlays
+          terminal={terminal}
+          onTerminalClose={closeTerminal}
+          media={media}
+          onMediaIndex={setMediaIndex}
+          onMediaClose={closeMedia}
+          effect={effect}
+          onEffectDone={endEffect}
+          toasts={toasts}
+          onDismiss={dismiss}
+        />
+      )}
     </FxContext.Provider>
   )
 }

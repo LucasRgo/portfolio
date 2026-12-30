@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { HomeContext } from '@/components/layout/home'
 import { format } from '@/i18n/ui'
@@ -9,6 +9,13 @@ export function NotFound() {
   const { t } = useLocale()
   const { pathname } = useLocation()
   const home = useContext(HomeContext)
+  useEffect(() => {
+    const previous = document.title
+    document.title = '404 · Lucas R. Goveia'
+    return () => {
+      document.title = previous
+    }
+  }, [])
   return (
     <section className="ca-open">
       <p className="text-muted">

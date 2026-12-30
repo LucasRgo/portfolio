@@ -1,3 +1,4 @@
+import { caseHref } from '@/content/slugs'
 import { Link } from 'react-router-dom'
 import { RevealGroup, RevealItem } from '@/components/motion/Reveal'
 import { buttonPrimary } from '@/components/ui/button'
@@ -16,7 +17,7 @@ export function SommelierSection() {
           <RevealItem as="li" key={scene.slug}>
             <img src={scene.image} alt={l(scene.alt)} width={760} height={428} loading="lazy" className="w-full rounded-xl border border-line" />
             <p className="mt-4 text-lg leading-snug font-semibold text-fg">{l(scene.problem)}</p>
-            <Link to={`/projects/${scene.slug}`} className="mt-2 inline-block text-sm text-accent underline-offset-4 hover:underline">
+            <Link to={caseHref(scene.slug)} className="mt-2 inline-block text-sm text-accent underline-offset-4 hover:underline">
               {l(scene.work)} →
             </Link>
           </RevealItem>

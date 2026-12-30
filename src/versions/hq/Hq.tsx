@@ -1,3 +1,4 @@
+import { caseHref } from '@/content/slugs'
 import './hq.css'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
@@ -110,7 +111,7 @@ export default function Hq() {
             const cover = covers[p.slug]!
             return (
               <li key={p.slug}>
-                <Link to={`/projects/${p.slug}`} className="hq-issue" style={{ '--tone': cover.tone } as CSSProperties}>
+                <Link to={caseHref(p.slug)} className="hq-issue" style={{ '--tone': cover.tone } as CSSProperties}>
                   <strong>{l(p.name)}</strong>
                   <img src={cover.art} alt="" loading="lazy" className={cover.fit} />
                   <em>{l(cover.shout)}</em>

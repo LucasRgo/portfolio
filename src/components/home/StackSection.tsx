@@ -1,3 +1,4 @@
+import { caseHref } from '@/content/slugs'
 import { AnimatePresence, m } from 'framer-motion'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -81,7 +82,7 @@ export function StackSection() {
                       <li key={use.slug} className="flex items-center gap-2">
                         <span className="text-muted">→</span>
                         {use.case ? (
-                          <Link to={`/projects/${use.slug}`} className="text-fg underline decoration-dotted underline-offset-4 hover:text-accent">
+                          <Link to={caseHref(use.slug)} className="text-fg underline decoration-dotted underline-offset-4 hover:text-accent">
                             projects/{use.slug}
                           </Link>
                         ) : (

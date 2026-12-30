@@ -37,7 +37,7 @@ export function VideoPoster({ media, name, className = '', sizes = '(min-width: 
         </span>
       </span>
       <span aria-hidden="true" className="absolute bottom-3 left-3 rounded bg-bg/80 px-2 py-0.5 font-mono text-xs text-fg">
-        ▶ play {name.toLowerCase().replace(/\s+/g, '')}
+        ▶ play {name.toLowerCase()}
       </span>
     </button>
   )
