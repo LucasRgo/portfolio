@@ -17,6 +17,7 @@ import { Numbers } from '../espaco/Numbers'
 import { Typed } from '../espaco/Typed'
 import { Sky } from '../espaco/Sky'
 import { placesFor, type View } from '../espaco/places'
+import { coast } from '../espaco/coast'
 import { useSettle, type Pull } from '../espaco/useSettle'
 import { Prompt, Win } from '../espaco/Win'
 import { Flight, Terminal } from './later'
@@ -127,12 +128,15 @@ export default function Viagem() {
     if (!open) return
     const close = () => touch.current.picked < 0 && setOpen(false)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    // Quem clica logo depois de rolar ainda tem o resto da rolagem chegando: isso não fecha o mapa.
+    const fresh = coast()
+    const onWheel = (e: WheelEvent) => fresh(e.deltaY) && close()
     window.addEventListener('keydown', onKey)
-    window.addEventListener('wheel', close, { passive: true })
+    window.addEventListener('wheel', onWheel, { passive: true })
     window.addEventListener('touchmove', close, { passive: true })
     return () => {
       window.removeEventListener('keydown', onKey)
-      window.removeEventListener('wheel', close)
+      window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchmove', close)
     }
   }, [open])
@@ -267,12 +271,13 @@ export default function Viagem() {
       // O redemoinho tem um tempo mínimo: uma rolada só não pode engolir a melhor transição da página.
       const whirl = was < 1 && target <= 1.2
       const undo = was >= 1 && was <= AGENTS && target >= 1 && target <= AGENTS + 0.3
-      const pace = delta * (whirl ? 0.8 : undo || (was >= WORK && target >= WORK) ? 0.9 : 5)
-      let now = jump ? target : was + clamp((target - was) * ease(7), -pace, pace)
+      // Pediram o mapa: a forma se resolve logo, para ele responder ao primeiro clique.
+      const pace = delta * (m.goal ? 6 : whirl ? 0.8 : undo || (was >= WORK && target >= WORK) ? 0.9 : 5)
+      let now = jump ? target : was + clamp((target - was) * ease(m.goal ? 16 : 7), -pace, pace)
       // A foto volta a ser código antes de as letras se soltarem.
       const whole = reduced || !wide || next > 1.5
       drift.current.bare = whole ? 0 : jump ? 1 : Math.min(1, drift.current.bare + delta / 0.8)
-      if (!jump && wide && was <= 1 && now > 1 && target < AGENTS + 0.5 && drift.current.bare < 1) now = 1
+      if (!jump && !m.goal && wide && was <= 1 && now > 1 && target < AGENTS + 0.5 && drift.current.bare < 1) now = 1
       stage.current = now
       // O mapa só abre com os caracteres assentados numa forma, para nada saltar.
       const here = Math.round(now)

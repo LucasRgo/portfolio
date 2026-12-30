@@ -1,6 +1,7 @@
 import { m } from 'framer-motion'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import type { Diagram, DiagramNode, NodeKind } from '@/content/types'
+import { useInView } from '@/hooks/useInView'
 import { useMedia } from '@/hooks/useMedia'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
@@ -99,6 +100,8 @@ export function ArchDiagram({ diagram: wide, className = '', interactive = false
   const diagram = useMemo(() => (narrow ? upright(wide) : wide), [narrow, wide])
   const reduced = usePrefersReducedMotion()
   const [hovered, setHovered] = useState<string | null>(null)
+  const frame = useRef<SVGSVGElement>(null)
+  const near = useInView(frame)
   const uid = useId().replace(/:/g, '')
   const titleId = `${uid}-title`
   const descId = `${uid}-desc`
@@ -118,6 +121,8 @@ export function ArchDiagram({ diagram: wide, className = '', interactive = false
 
   return (
     <m.svg
+      ref={frame}
+      data-still={near ? undefined : ''}
       key={narrow ? 'de pé' : 'deitado'}
       viewBox={`0 0 ${diagram.width} ${diagram.height}`}
       role="img"

@@ -287,6 +287,8 @@
 @media (prefers-reduced-motion: reduce) {
   .diagram-pulse { animation: none; }
 }
+/* Fora da tela, o diagrama não gasta processador. */
+[data-still] :is(.diagram-pulse, .edge-flow) { animation: none; }
 
 /* Saídas ricas do terminal: o retrato em ASCII "imprime" de cima para baixo, o banner varre da
    esquerda e as linhas sobem em sequência (atraso por --i). */

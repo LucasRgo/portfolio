@@ -98,9 +98,9 @@ vec2 touched(vec2 s, float firm, bool free, out float near, out float own, out f
   float r = max(length(d), .001);
   if (pull.x > .01 && firm < .5) {
     // Lente gravitacional: o que está atrás do ponteiro aparece em anel em volta dele.
-    float e = .08*pull.x, ring = (r + sqrt(r*r + 4.*e*e))*.5, fall = smoothstep(.5, .08, r);
+    float e = .035*pull.x, ring = (r + sqrt(r*r + 4.*e*e))*.5, fall = smoothstep(.5, .08, r);
     near = .6*pull.x*smoothstep(.24, .04, r);
-    s = hand.xy + turned(near*(.5 + .25*sin(time*1.7 + r1*6.283)))*d/r*mix(r, ring + .035*(r2 - .5)*near, fall);
+    s = hand.xy + turned(near*(.5 + .25*sin(time*1.7 + r1*6.283)))*d/r*mix(r, ring + .018*(r2 - .5)*near, fall);
     // Quem o ponteiro atravessa é arrastado e volta balançando.
     float along = clamp(dot(s - hand.zw, tow)/max(dot(tow, tow), 1e-4), 0., 1.);
     vec2 off = s - hand.zw - tow*along;
@@ -112,28 +112,30 @@ vec2 touched(vec2 s, float firm, bool free, out float near, out float own, out f
     // Segurar: um buraco negro no ponteiro. Cai primeiro quem está perto; quem foi pego gira no disco.
     // Uns poucos vêm de qualquer distância, para o gesto responder também onde o céu é vazio.
     float reach = r4 < .02 ? min(r, .2) : r;
-    float got = smoothstep(0., 1., clamp((hold*.8 - reach*1.3 - .2*r1)/.3, 0., 1.));
-    float a = r2*6.283 + time*(5. - 2.6*r3), wide = .06 + .17*r3*r3 + .02*hold;
-    vec2 disk = turned(.34)*vec2(cos(a), sin(a)*.36)*wide;
+    float got = smoothstep(0., 1., clamp((hold*.6 - reach*1.3 - .2*r1)/.3, 0., 1.));
+    float a = r2*6.283 + time*(5. - 2.6*r3), wide = .056 + .022*r3*r3;
+    vec2 disk = turned(.34)*vec2(cos(a), sin(a)*.8)*wide;
     d = s - hand.xy;
     s = hand.xy + mix(turned(got*(1. - got)*5.)*d*(1. - .08*hold*smoothstep(1., .1, r)), disk, got);
     // O lado que vem na nossa direção brilha, como no buraco negro dos guardrails.
-    near = max(near, got); dim = mix(1., .075 - .055*cos(a), got);
+    near = mix(near, .8, got); dim = mix(1., .014 - .01*cos(a), got);
+    // O miolo fica vazio, do tamanho do cursor.
+    dim *= mix(1., smoothstep(.028, .046, length(s - hand.xy)), min(1., hold*2.));
   }
   for (int i = 0; i < ${WAVES}; i++) {
     float age = wave[i].z, force = wave[i].w;
     if (age >= ${FADE.toFixed(2)}) continue;
     vec2 c = s - wave[i].xy; float m = max(length(c), .001);
     // A frente da onda corre e perde força; atrás dela fica um tremor curto.
-    float front = (.55 + .8*force)*(1. - exp(-age*1.5)), gone = smoothstep(${FADE.toFixed(2)}, .5, age);
+    float front = (.2 + 1.1*force)*(1. - exp(-age*1.5)), gone = smoothstep(${FADE.toFixed(2)}, .5, age);
     float edge = (m - front)/(.09 + .05*force), hit = exp(-edge*edge)*gone;
     float shake = m < front ? sin((front - m)*26.)*exp(-(front - m)*6.)*gone*.15 : 0.;
-    near = max(near, hit*min(.9, .35 + force*.4));
+    near = max(near, hit*min(.9, .08 + force*.6));
     if (firm > .5) continue; // a trava acende e fica no lugar
     s += c/m*(hit*(.6 + .8*r3) + shake)*.085*force + vec2(-c.y, c.x)/m*hit*.05*force*(r2 - .3);
-    // As faíscas: uns poucos caracteres renascem no clique, voam e voltam para o lugar deles.
+    // As faíscas, só de quem segurou: uns poucos caracteres renascem no ponto, voam e voltam para o lugar deles.
     float slot = r1/.011 - float(i);
-    if (free && slot > 0. && slot < min(.7, .15 + .35*force)) {
+    if (free && slot > 0. && slot < min(.7, (force - .25)*.65)) {
       float fly = (.08 + .6*r4*r4)*force*(1. - exp(-age*2.6)), a = r2*6.283 + age*(.5 + r3);
       float home = smoothstep(.55 + .5*r3, 1.7 + .9*r3, age);
       s = mix(wave[i].xy + vec2(cos(a), sin(a))*fly, s, home);

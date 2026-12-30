@@ -16,6 +16,7 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
 import { whenIdle } from '@/onDemand'
 import { Avatar } from '@/versions/espaco/Avatar'
+import { moor } from '@/versions/espaco/coast'
 import { glideFrom, handed } from '@/versions/espaco/handoff'
 import { Say } from '@/versions/espaco/Say'
 import { Typed } from '@/versions/espaco/Typed'
@@ -293,7 +294,9 @@ export function Projects() {
 
   useLayoutEffect(() => {
     const el = aim < 0 ? null : list.current?.children[aim]
-    window.scrollTo({ top: el ? topOf(el) : 0, behavior: 'instant' })
+    const goal = () => (el ? topOf(el) : 0)
+    window.scrollTo({ top: goal(), behavior: 'instant' })
+    return moor(goal)
   }, [aim, key])
   useSteady(list, all)
 

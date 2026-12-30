@@ -17,6 +17,8 @@
 .es-lang button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .es-eye { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) { .es-eye { animation: es-wink 4.2s infinite; } }
+/* No celular, só o robô pisca: são dezenas de barras de janela, pequenas demais para se notar. */
+@media (max-width: 900px) { .es-bar .es-eye { animation: none; } }
 @keyframes es-wink { 0%, 90%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.1); } }
 
 .es-part { position: relative; }

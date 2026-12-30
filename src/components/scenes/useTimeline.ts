@@ -53,12 +53,13 @@ export function useTimeline(durations: number[], active = true, still = duration
     if (!playing) return
     let last = performance.now()
     let skip = false
+    const small = window.innerWidth < 768
     let frame = requestAnimationFrame(function tick(now) {
       // o primeiro timestamp pode ser anterior ao efeito; aba escondida não conta como tempo
       const dt = Math.min(100, Math.max(0, now - last))
       frame = requestAnimationFrame(tick)
-      // Quadro lento: a cena anda um sim, um não, e a rolagem fica com a sobra.
-      skip = dt > 24 && dt < 45 && !skip
+      // No celular ou em quadro lento, a cena anda um sim, um não, e a rolagem fica com a sobra.
+      skip = (small || dt > 24) && dt < 45 && !skip
       if (skip) return
       last = now
       setClock((c) => c + dt)

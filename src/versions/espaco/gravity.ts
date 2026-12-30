@@ -8,6 +8,9 @@ export const FADE = 2.75
 const HOLD = 0.14
 /** Segundos segurando até a carga completa. */
 const FULL = 1.5
+/** Um clique só arrepia o que está perto; a força fica para quem segura e solta. */
+const TAP = 0.2
+const NOVA = 1.4
 /** Parado por este tempo, o ponteiro volta a pesar pouco, para não disputar com a leitura. */
 const IDLE = 2.5
 const CONTROL = 'a, button, summary, input, textarea, select, label, video[controls], [role="button"]'
@@ -36,7 +39,7 @@ export function feel({ hand, tail, lens, charge, waves }: Pull, x: number, y: nu
   let [dx, dy] = [x - hand[0], y - hand[1]]
   const r = Math.max(Math.hypot(dx, dy), 0.001)
   if (lens > 0.01) {
-    const e = 0.08 * lens
+    const e = 0.035 * lens
     const push = ((Math.sqrt(r * r + 4 * e * e) - r) / 2) * smooth(0.5, 0.08, r)
     x += (dx / r) * push
     y += (dy / r) * push
@@ -51,11 +54,11 @@ export function feel({ hand, tail, lens, charge, waves }: Pull, x: number, y: nu
     }
   }
   if (charge > 0.001) {
-    const got = smooth(0, 1, (charge * 0.8 - r * 1.3 - 0.2 * luck) / 0.3)
+    const got = smooth(0, 1, (charge * 0.6 - r * 1.3 - 0.2 * luck) / 0.3)
     if (got) {
       const spin = luck * 97 + time * (5 - 2.6 * luck)
-      const wide = 0.06 + 0.17 * luck * luck
-      const [a, b] = [Math.cos(spin) * wide, Math.sin(spin) * 0.36 * wide]
+      const wide = 0.056 + 0.022 * luck * luck
+      const [a, b] = [Math.cos(spin) * wide, Math.sin(spin) * 0.8 * wide]
       x += (hand[0] + a * 0.94 - b * 0.33 - x) * got
       y += (hand[1] + a * 0.33 + b * 0.94 - y) * got
     }
@@ -67,7 +70,7 @@ export function feel({ hand, tail, lens, charge, waves }: Pull, x: number, y: nu
     dx = x - waves[i]!
     dy = y - waves[i + 1]!
     const m = Math.max(Math.hypot(dx, dy), 0.001)
-    const front = (0.55 + 0.8 * force) * (1 - Math.exp(-age * 1.5))
+    const front = (0.2 + 1.1 * force) * (1 - Math.exp(-age * 1.5))
     const gone = smooth(FADE, 0.5, age)
     const hit = Math.exp(-(((m - front) / (0.09 + 0.05 * force)) ** 2)) * gone
     const shake = m < front ? Math.sin((front - m) * 26) * Math.exp((m - front) * 6) * gone * 0.15 : 0
@@ -81,7 +84,7 @@ export function feel({ hand, tail, lens, charge, waves }: Pull, x: number, y: nu
 
 /**
  * O ponteiro tem gravidade. Move: curva os caracteres que estão por perto. Sobre um botão: alguns montam a moldura.
- * Clica: onda de choque. Segura: suga o céu, e soltar devolve tudo de uma vez.
+ * Clica: um arrepio curto. Segura: suga o céu, e soltar devolve tudo numa onda de choque.
  * Medidas em meia altura da tela, com o zero no centro e o y para cima.
  */
 export function gravity() {
@@ -149,7 +152,7 @@ export function gravity() {
   }
   const onUp = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || press < 0) return
-    burst(e.clientX, e.clientY, control && !grabbed ? 0.35 : 0.6 + now.charge * 0.7)
+    burst(e.clientX, e.clientY, TAP + (NOVA - TAP) * now.charge)
     // Quem arrastou a partir de um botão não quis clicar nele.
     if (grabbed && origin) {
       swallow = true
@@ -167,7 +170,7 @@ export function gravity() {
   const onDrag = (e: DragEvent) => origin && e.preventDefault()
   /** No toque, só o que o navegador entende como clique: rolar a página não solta onda. */
   const onClick = (e: MouseEvent) => {
-    if ((e as PointerEvent).pointerType === 'touch') burst(e.clientX, e.clientY, 0.7)
+    if ((e as PointerEvent).pointerType === 'touch') burst(e.clientX, e.clientY, TAP)
   }
   const drop = () => {
     press = -1
