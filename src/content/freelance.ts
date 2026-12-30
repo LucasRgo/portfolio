@@ -3,7 +3,7 @@ import { same, type SideProject } from './types'
 export const freelance: SideProject[] = [
   {
     slug: 'neidicred',
-    name: same('Neidi Cred'),
+    name: { pt: 'Honda Motos (Neidi Cred)', en: 'Honda Motorcycles (Neidi Cred)' },
     summary: {
       pt: 'Landing page com calculadora de lances e captura de leads integrada ao email.',
       en: 'Landing page with a bid calculator and lead capture wired to email.',

@@ -11,12 +11,12 @@ export const paraplace: Project = {
   org: { pt: 'Cliente via Workana', en: 'Client via Workana' },
   category: { pt: 'Marketplace de nicho', en: 'Niche marketplace' },
   summary: {
-    pt: 'Marketplace de parapentes com vários vendedores, pagamentos via Stripe Connect e chat em tempo real com WebSockets.',
-    en: 'Paragliding marketplace with multiple sellers, Stripe Connect payments and real time chat over WebSockets.',
+    pt: 'Marketplace de parapentes com vários vendedores, Stripe Connect com split payment e chat em tempo real com WebSockets.',
+    en: 'Paragliding marketplace with multiple sellers, Stripe Connect split payments and real time chat over WebSockets.',
   },
   role: { pt: 'Desenvolvimento full stack e deploy.', en: 'Full stack development and deployment.' },
   highlights: [
-    { pt: 'Stripe Connect com vários vendedores', en: 'Stripe Connect with multiple sellers' },
+    { pt: 'Stripe Connect com split payment', en: 'Stripe Connect with split payments' },
     { pt: 'chat em tempo real', en: 'real time chat' },
   ],
   stack: ['Django', 'Docker', 'Stripe Connect', 'WebSockets', 'Redis'],

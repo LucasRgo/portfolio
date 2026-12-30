@@ -21,9 +21,10 @@ export const planets: Array<{ radius: number; angle: number; size: number; color
   { radius: 1.67, angle: 0.79, size: 0.17, color: GREEN },
   { radius: 1.24, angle: 0.01, size: 0.15, color: [0.1, 0.95, 0.7] },
   { radius: 1.43, angle: 3.11, size: 0.16, color: PALE },
-  { radius: 1.58, angle: 1.41, size: 0.17, color: GREEN },
-  { radius: 1.88, angle: 3.95, size: 0.15, color: [0.1, 0.95, 0.7] },
-  { radius: 2.01, angle: 2.19, size: 0.15, color: [0.65, 1, 0.25] },
+  { radius: 1.87, angle: 2.23, size: 0.16, color: GREEN },
+  { radius: 1.68, angle: 1.46, size: 0.14, color: [0.1, 0.95, 0.7] },
+  { radius: 0.95, angle: 3.58, size: 0.14, color: [0.65, 1, 0.25] },
+  { radius: 2.2, angle: 3.95, size: 0.14, color: GREEN },
 ]
 /** No centro, o buraco negro dos guardrails: tem nome e reage, no lugar logo depois do último planeta. */
 export const center = { radius: 0, angle: 0, size: 0.31 }

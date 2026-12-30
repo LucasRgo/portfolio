@@ -102,7 +102,7 @@ describe('agentes', () => {
     const user = userEvent.setup()
     renderApp('/v/classica', 'en')
     const tablist = screen.getByRole('tablist', { name: 'Agents that actually do the work' })
-    expect(within(tablist).getAllByRole('tab')).toHaveLength(9)
+    expect(within(tablist).getAllByRole('tab')).toHaveLength(10)
     await user.click(within(tablist).getByRole('tab', { name: 'neoticket' }))
     const panel = screen.getByRole('tabpanel')
     expect(within(panel).getByRole('heading', { name: 'Tickets' })).toBeInTheDocument()

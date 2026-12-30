@@ -93,7 +93,7 @@ html:has(.v-space) { scroll-padding-top: 0; }
 .es-term [role='group'] button { font-size: .95rem; padding: .45rem .8rem; }
 .es-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
 .es-numbers div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.es-numbers dd { font-size: clamp(1.5rem, 2.1vw, 2.2rem); line-height: 1.15; font-weight: 800; letter-spacing: -.05em; color: var(--g); white-space: nowrap; }
+.es-numbers dd { font-size: clamp(1.5rem, 1.9vw, 2.1rem); line-height: 1.15; font-weight: 800; letter-spacing: -.07em; word-spacing: -.3em; color: var(--g); white-space: nowrap; }
 .es-numbers dt { font-size: .82rem; line-height: 1.4; color: #a5bbaa; }
 
 /* O botão cobre o planeta (raio --r, vindo da pose) e carrega o nome logo abaixo. */
@@ -279,7 +279,7 @@ html:has(.v-space) { scroll-padding-top: 0; }
     .es-labels button { font-size: .82rem; padding-top: calc(var(--r) * 2.42 + .95rem); }
   .es-labels button::before { width: calc(var(--r) * 2.84 + 12px); }
   .es-labels span { padding: .22rem .4rem .28rem; }
-  /* Nove nomes não cabem no celular: aparece o do escolhido, e as setas do painel passam por todos. */
+  /* Dez nomes não cabem no celular: aparece o do escolhido, e as setas do painel passam por todos. */
   .es-labels button[aria-pressed='false'] span { opacity: 0; }
   .es-map .es-labels button { font-size: 1.02rem; }
   .es-long h2, .es-fall h2 { max-width: none; }

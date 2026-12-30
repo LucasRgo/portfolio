@@ -75,7 +75,7 @@ export default function Hq() {
       </section>
 
       <section className="hq-page hq-cast" aria-labelledby="hq-cast">
-        <h2 id="hq-cast">{l({ pt: 'O elenco: seis agentes em produção', en: 'The cast: six agents in production' })}</h2>
+        <h2 id="hq-cast">{l({ pt: 'O elenco: sete agentes em produção', en: 'The cast: seven agents in production' })}</h2>
         <ul>
           {productionAgents.map((a) => (
             <li key={a.id} className="hq-panel">

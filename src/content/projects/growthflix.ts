@@ -28,7 +28,7 @@ export const growthflix: Project = {
         en: 'every uniqueness rule becomes a Postgres constraint, and side effecting flows are atomic or idempotent',
       },
     },
-    { label: { pt: 'resultado', en: 'outcome' }, value: { pt: 'mais de 10 mil usuários migrados do sistema legado; hoje são 13,8 mil cadastrados', en: 'over 10,000 users migrated from the legacy system; 13,800 registered today' } },
+    { label: { pt: 'resultado', en: 'outcome' }, value: { pt: '13,8 mil usuários cadastrados e, em menos de 4 meses no ar, mais de 2 mil novos consultores formados', en: '13,800 registered users and, in under 4 months live, over 2,000 new consultants trained' } },
   ],
   highlights: [
     { pt: 'monolito modular', en: 'modular monolith' },
@@ -40,7 +40,7 @@ export const growthflix: Project = {
   ],
   stack: ['Django', 'DRF', 'React', 'PostgreSQL', 'Celery', 'Redis', 'WeasyPrint', 'Baileys', 'nginx', 'Docker'],
   stats: [
-    { value: 10, suffix: 'k+', label: { pt: 'usuários migrados do legado', en: 'users migrated from the legacy' } },
+    { value: 2, suffix: 'k+', label: { pt: 'consultores formados em menos de 4 meses', en: 'consultants trained in under 4 months' } },
     { value: 1, label: { pt: 'engenheiro', en: 'engineer' } },
   ],
   illustration: 'growthflix',

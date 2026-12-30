@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type Job = 'tow' | 'support' | 'medical' | 'events' | 'desk' | 'hr'
+export type Job = 'tow' | 'support' | 'medical' | 'events' | 'desk' | 'hr' | 'billing'
 
 const INK = '#07100a'
 
@@ -68,6 +68,16 @@ const KIT: Record<Job, { color: string; gear: (s: number) => ReactNode }> = {
         <rect x="62" y="62" width="40" height="46" rx="6" fill="#fff" stroke={INK} strokeWidth="4" />
         <circle cx="82" cy="77" r="7" fill="#c2410c" />
         <path d="M71 97a11 9 0 0 1 22 0z" fill="#c2410c" />
+      </g>
+    ),
+  },
+  // Moeda.
+  billing: {
+    color: '#e8e05a',
+    gear: () => (
+      <g>
+        <circle cx="50" cy="-8" r="18" fill="#ffd34d" stroke="#fff" strokeWidth="4" />
+        <path d="M50-18V2M56-14h-8a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8h-8" fill="none" stroke="#7a5200" strokeWidth="4" strokeLinecap="round" />
       </g>
     ),
   },

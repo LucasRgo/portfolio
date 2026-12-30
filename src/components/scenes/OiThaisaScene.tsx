@@ -53,6 +53,7 @@ const TEAM: Array<{ bot: Job; name: L10n; job: L10n }> = [
   { bot: 'events', name: { pt: 'Suporte a eventos', en: 'Event support' }, job: { pt: 'ingresso enviado', en: 'ticket resent' } },
   { bot: 'desk', name: { pt: 'Recepcionista', en: 'Receptionist' }, job: { pt: 'chamado aberto', en: 'ticket opened' } },
   { bot: 'hr', name: { pt: 'Assistente de RH', en: 'HR assistant' }, job: { pt: 'dúvida resolvida', en: 'question solved' } },
+  { bot: 'billing', name: { pt: 'Negociadora de dívidas', en: 'Debt negotiator' }, job: { pt: 'acordo proposto', en: 'deal offered' } },
 ]
 
 function Icon({ ch }: { ch: Channel }) {
@@ -170,11 +171,11 @@ export function OiThaisaScene(props: SceneProps) {
             <Act tl={tl} at={2}>
               {(s) => (
                 <>
-                  <div className="absolute inset-x-[1.1em] top-[4.4em] grid grid-cols-2 gap-[.45em]">
+                  <div className="absolute inset-x-[1.3em] top-[5.4em] grid grid-cols-2 gap-[.4em] text-[.82em]">
                     {TEAM.map((a, i) => {
-                      const done = s > 2.4 + ((i * 5) % 6) * 0.45
+                      const done = s > 2.4 + ((i * 5) % 7) * 0.4
                       return (
-                        <Pop key={a.name.en} s={s} at={0.5 + i * 0.16} className={`flex items-center gap-[.5em] rounded-[.7em] border px-[.4em] py-[.25em] ${done ? 'border-emerald-400/60 bg-emerald-400/15' : 'border-white/15 bg-black/25'}`}>
+                        <Pop key={a.name.en} s={s} at={0.5 + i * 0.16} className={`flex items-center gap-[.5em] rounded-[.7em] border px-[.4em] py-[.25em] last:odd:col-span-2 last:odd:justify-self-center ${done ? 'border-emerald-400/60 bg-emerald-400/15' : 'border-white/15 bg-black/25'}`}>
                           <AgentBot job={a.bot} s={s + i * 0.4} talking={!done} happy={done} className="w-[2.1em]" />
                           <span className="min-w-0">
                             <b className="flex items-center gap-[.35em] whitespace-nowrap">{l(a.name)}</b>

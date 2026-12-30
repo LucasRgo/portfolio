@@ -104,6 +104,24 @@ export const agents: Agent[] = [
     guard: { pt: 'o modelo vê "boleto 1"; link, Pix e CPF ficam no código', en: 'the model sees "invoice 1"; link, payment code and ID stay in code' },
   },
   {
+    id: 'cobranca',
+    name: { pt: 'Cobrança', en: 'Debt collection' },
+    job: { pt: 'Confirma quem é, mostra as opções e fecha o acordo dentro da política', en: 'Confirms who it is, shows the options and closes a deal within policy' },
+    channels: ['whatsapp'],
+    tools: [
+      'confirmar_identidade',
+      'consultar_cobranca',
+      'enviar_pagamento',
+      'apresentar_opcao',
+      'fechar_acordo',
+      'agendar_retorno',
+      'registrar_optout',
+      'transferir_humano',
+      'encerrar_atendimento',
+    ],
+    guard: { pt: 'o acordo só fecha com um "sim" claro, dito depois da proposta', en: 'a deal only closes on a clear "yes" given after the offer' },
+  },
+  {
     id: 'vendas',
     kiosk: true,
     name: { pt: 'Vendedora do totem', en: 'Kiosk sales agent' },
@@ -132,7 +150,7 @@ export const agents: Agent[] = [
   },
 ]
 
-/** Conferido em produção em 29/12/2026: AGENTES_ATIVOS do gchat-agentes. É o número do currículo. */
+/** Conferido em produção em 30/12/2026: AGENTES_ATIVOS do gchat-agentes. É o número do currículo. */
 export const productionAgents = agents.filter((a) => !a.kiosk)
 export const kioskAgents = agents.filter((a) => a.kiosk)
 

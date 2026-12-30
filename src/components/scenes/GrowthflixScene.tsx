@@ -156,8 +156,8 @@ export function GrowthflixScene(props: SceneProps) {
               <div className="flex h-full flex-col justify-center gap-[1.1em] px-[1.1em] pb-[1em]">
                 <Say text={SHOTS[4]!.say} s={s} className="text-[1.8em]" />
                 <Pop s={s} at={0.7} className="flex items-center gap-[1em]">
-                  <b className="font-mono text-[4em] leading-none font-extrabold tracking-[-.07em] whitespace-nowrap [word-spacing:-.3em] text-(--glow)">{pt ? '10 mil+' : '10k+'}</b>
-                  <span className="text-[1.2em]">{pt ? 'usuários migrados do sistema antigo' : 'users migrated from the old system'}</span>
+                  <b className="font-mono text-[4em] leading-none font-extrabold tracking-[-.07em] whitespace-nowrap [word-spacing:-.3em] text-(--glow)">{pt ? '2 mil+' : '2k+'}</b>
+                  <span className="text-[1.2em]">{pt ? 'consultores formados em menos de 4 meses' : 'consultants trained in under 4 months'}</span>
                 </Pop>
               </div>
             )}

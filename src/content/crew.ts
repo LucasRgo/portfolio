@@ -3,7 +3,7 @@ import type { L10n } from './types'
 
 /**
  * Agentes apresentados pela profissão: quem visita entende o trabalho sem conhecer o sistema.
- * Os seis primeiros rodam na OiThaísa; os demais o Lucas fez como freelancer ou em produto próprio.
+ * Os sete primeiros rodam na OiThaísa; os demais o Lucas fez como freelancer ou em produto próprio.
  */
 export interface Member {
   id: string
@@ -55,6 +55,12 @@ const ROLES: Record<string, Pick<Member, 'short' | 'role' | 'job'> & { rule: L10
     role: { pt: 'Suporte ao cliente', en: 'Customer support' },
     job: { pt: 'Manda a segunda via do boleto, registra roubo ou furto e acompanha o caso com o cliente', en: 'Resends invoices, reports vehicle theft and follows the case with the customer' },
     rule: { pt: 'o LLM só vê "boleto 1"; link, Pix e CPF ficam no código', en: 'the LLM only sees "invoice 1"; link, payment and ID stay in code' },
+  },
+  cobranca: {
+    short: { pt: 'Cobrança', en: 'Collections' },
+    role: { pt: 'Negociadora de dívidas', en: 'Debt negotiator' },
+    job: { pt: 'Confirma com quem fala, explica o que está em aberto e negocia um acordo que cabe na política da empresa', en: 'Confirms who it is talking to, explains what is owed and negotiates a deal within company policy' },
+    rule: { pt: 'o desconto vem do servidor, e o acordo só fecha depois de um "sim" claro', en: 'discounts come from the server, and a deal only closes after a clear "yes"' },
   },
 }
 
