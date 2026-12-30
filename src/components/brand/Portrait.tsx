@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useFx } from '@/fx/useFx'
 import { useLocale } from '@/i18n/useLocale'
 import { profile } from '@/content/profile'
 import { AsciiPhoto, photoPositionCss } from './AsciiPhoto'
+import { MeltPhoto } from './MeltPhoto'
 
 interface Props {
   /** false: só o ASCII. true: a foto aparece (o ASCII volta no hover ou no botão). */
@@ -11,13 +12,17 @@ interface Props {
   className?: string
   /** Legenda por cima da foto, no rodapé. */
   caption?: ReactNode
+  /** A beirada da foto se desfaz em código, sem moldura. */
+  melt?: boolean
 }
 
 /** Retrato que nasce em ASCII e revela a mesma foto, no mesmo enquadramento. */
-export function Portrait({ revealed, sizes, className = '', caption }: Props) {
+export function Portrait({ revealed, sizes, className = '', caption, melt = false }: Props) {
   const { t } = useLocale()
   const fx = useFx()
   const [override, setOverride] = useState<boolean | null>(null)
+  const [over, setOver] = useState(false)
+  const image = useRef<HTMLImageElement>(null)
   const ascii = override ?? !revealed
 
   const toggle = () => {
@@ -27,10 +32,16 @@ export function Portrait({ revealed, sizes, className = '', caption }: Props) {
 
   return (
     <figure
-      className={`group/photo relative isolate overflow-hidden border border-line bg-bg ${className}`}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && !ascii && fx.unlock('ascii')}
+      className={`group/photo relative isolate ${melt ? '' : 'overflow-hidden border border-line bg-bg'} ${className}`}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse' || ascii) return
+        setOver(true)
+        fx.unlock('ascii')
+      }}
+      onPointerLeave={() => setOver(false)}
     >
       <img
+        ref={image}
         src={profile.photo.src}
         srcSet={profile.photo.srcSet}
         sizes={sizes}
@@ -40,14 +51,18 @@ export function Portrait({ revealed, sizes, className = '', caption }: Props) {
         fetchPriority="high"
         decoding="async"
         style={{ objectPosition: photoPositionCss }}
-        className={`absolute inset-0 size-full object-cover saturate-[0.85] transition-[opacity,filter] duration-700 ${ascii ? 'opacity-0 blur-sm' : 'opacity-100'}`}
+        className={`absolute inset-0 size-full object-cover saturate-[0.85] transition-[opacity,filter] duration-700 ${melt ? 'opacity-0' : ascii ? 'opacity-0 blur-sm' : 'opacity-100'}`}
       />
-      <div
-        className={`absolute inset-0 bg-bg transition-opacity duration-500 ${ascii ? 'opacity-100' : 'opacity-0 group-hover/photo:opacity-100'}`}
-      >
-        <AsciiPhoto />
-        <div aria-hidden="true" className="scanlines absolute inset-0" />
-      </div>
+      {melt ? (
+        <MeltPhoto image={image} ascii={ascii || over} />
+      ) : (
+        <div
+          className={`absolute inset-0 bg-bg transition-opacity duration-500 ${ascii ? 'opacity-100' : 'opacity-0 group-hover/photo:opacity-100'}`}
+        >
+          <AsciiPhoto />
+          <div aria-hidden="true" className="scanlines absolute inset-0" />
+        </div>
+      )}
       {caption}
       <button
         type="button"

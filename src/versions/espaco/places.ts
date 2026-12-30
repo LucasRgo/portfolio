@@ -1,10 +1,10 @@
 /** x, y (-1..1) e tamanho de cada forma na tela, na ordem de forms.ts. */
 export type Places = number[]
 /** Ao lado do texto no computador; acima dele no celular. */
-export const WIDE: Places = [0.42, 0.04, 1, 0.42, 0, 1, 0.37, 0, 0.84, 0.34, 0.02, 0.98, 0, 0, 1, 0.5, 0.04, 0.92, 0, 0, 1]
-export const TALL: Places = [0, 0.5, 0.4, 0, 0.36, 0.56, -0.05, 0.58, 0.33, 0, 0.5, 0.36, 0, 0, 1, 0, 0.52, 0.36, 0, 0, 1]
+export const WIDE: Places = [0.42, 0.04, 1, 0.42, 0, 1, 0.37, 0, 0.84, 0.34, 0.02, 0.98, 0, 0, 1, 0.6, 0, 1.06, 0, 0, 1]
+export const TALL: Places = [0, 0.5, 0.4, 0, 0.36, 0.56, -0.05, 0.58, 0.33, 0, 0.66, 0.3, 0, 0, 1, 0, 0.6, 0.31, 0, 0, 1]
 /** Celular baixo: menos céu, para sobrar tela ao texto. */
-export const SHORT: Places = [0, 0.6, 0.28, 0, 0.36, 0.56, -0.05, 0.7, 0.26, 0, 0.62, 0.27, 0, 0, 1, 0, 0.64, 0.26, 0, 0, 1]
+export const SHORT: Places = [0, 0.6, 0.28, 0, 0.36, 0.56, -0.05, 0.7, 0.26, 0, 0.77, 0.19, 0, 0, 1, 0, 0.78, 0.2, 0, 0, 1]
 export const placesFor = (width: number, height: number) => [...(width / height < 0.9 || width < 900 ? (height < 760 ? SHORT : TALL) : WIDE)]
 
 export interface View {

@@ -35,9 +35,16 @@ vec3 hole(vec3 p, out float light) {
   return p;
 }
 
+// A galáxia, com um giro a mais sobre o próprio eixo.
+vec3 galaxy(float turn) {
+  vec3 p = tip(spin(p0.xyz, -time*.035 - turn), .95);
+  p.xy = mat2(.94,.34,-.34,.94)*p.xy;
+  return p;
+}
+
 vec3 form(int i, out float size, out float light) {
   light = 1.; vec3 p;
-  if (i == 0) { size = p0.w; p = tip(spin(p0.xyz, -time*.035), .95); p.xy = mat2(.94,.34,-.34,.94)*p.xy; return p; }
+  if (i == 0) { size = p0.w; return galaxy(0.); }
   if (i == 1) { size = .8; light = .9 + .1*sin(time*2. + seed*90.); return p1.xyz; }
   if (i == 2) {
     size = p2.w; p = p2.xyz;
@@ -80,19 +87,8 @@ vec3 form(int i, out float size, out float light) {
   size = p5.w; p = tip(spin(p5.xyz, -time*.035), .7); return p;
 }
 
-// O tornado de ponta para cima, na caixa do retrato: funil curvo e solto, que gira mais depressa no pescoço.
-vec3 tornado() {
-  float h = pow(fract(seed*71.31), 1.35), loose = fract(seed*43.7), u = fract(seed*317.);
-  float r = (.035 + .22*(1. - h) + 1.05*pow(1. - h, 2.2))*(.55 + .75*sqrt(loose)) + .1*(1. - h)*fract(seed*97.);
-  float a = floor(fract(seed*11.9)*2.)*3.1416 + (loose < .5 ? (u + fract(seed*571.) - 1.)*1.3 : u*6.283);
-  a += h*4.2 + time*(1. + 2.4*h) + blend*8.;
-  vec3 p = vec3(cos(a)*r, mix(-1.35, 1.75, h) + .1*(1. - h)*sin(a*2. + seed*50.), sin(a)*r);
-  p.x += .3*sin(time*.9 + h*2.6)*h + .12*sin(h*5. - time*1.7);
-  return tip(p, .22);
-}
-
 void main() {
-  float w = smoothstep(0., 1., clamp(blend*1.7 - seed*.7, 0., 1.)), dusk = 1.;
+  float w = smoothstep(0., 1., clamp(blend*1.7 - seed*.7, 0., 1.)), dusk = 1., whirl = 0.;
   float sa, sb, la, lb;
   vec3 a = form(from, sa, la), b = form(to, sb, lb);
   vec4 ca[7] = vec4[7](c0, c1, c2, c3, c4, c5, c6);
@@ -103,20 +99,42 @@ void main() {
   vec3 at = mix(place[from], place[to], w);
   int tag = int(c1.a*25.5 + .5); // no retrato: 1 é céu, 2 é a letra de uma célula
   if (from == 0 && to == 1 && tag != 1) {
-    // Galáxia, tornado, retrato: cada caractere sai do giro e encaixa na sua célula, de baixo para cima.
-    float up = smoothstep(0., 1., clamp((blend - seed*.1)/.3, 0., 1.));
-    float seat = .43 + .27*clamp(b.y/3. + .5, 0., 1.) + .07*fract(seed*19.3);
-    w = smoothstep(0., 1., clamp((blend - seat)/.15, 0., 1.));
-    arc = 0.;
-    dusk = 1. - .5*up*(1. - w); // o funil junta muitos caracteres: cada um brilha menos
-    p = mix(mix(a, tornado(), up), b, w);
-    at = mix(place[from], place[to], up);
+    // A própria galáxia acelera o giro, mais no centro, e cada caractere se solta dela na sua hora até a letra dele.
+    float turn = smoothstep(0., 1., blend);
+    w = smoothstep(0., 1., clamp((blend - .16 - .42*fract(seed*7.7))/.4, 0., 1.));
+    whirl = sin(turn*3.14159)*(1. - w);
+    a = galaxy(turn*(2.6 + 2.6/(.6 + length(p0.xz))))*(1. - .3*turn);
+    dusk = 1. - .35*whirl;
+    p = mix(a, b, w);
+    p.z += .5*sin(w*3.14159)*(fract(seed*43.7) - .3);
+    at = mix(place[from], place[to], max(turn*.8, w));
+  }
+  if (from == 1 && to == 2 && tag != 1) {
+    // O retrato se desfaz da beirada para dentro: cada letra se solta, flutua e entra em órbita até virar planeta.
+    float turn = 1. - clamp(length(p1.xy)/1.9, 0., 1.);
+    w = smoothstep(0., 1., clamp((blend - .12 - .28*turn - .18*fract(seed*7.7))/.42, 0., 1.));
+    whirl = sin(w*3.14159);
+    float off = smoothstep(0., 1., clamp((blend - .28*turn)/.4, 0., 1.))*(1. - w);
+    a += off*vec3(p1.xy*.12 + .22*vec2(sin(seed*61. + time*.8), cos(seed*47. + time*.7)), .9*(fract(seed*43.7) - .35));
+    b = tip(spin(tip(b, -tilt), (1. - w)*2.4), tilt);
+    p = mix(a, b, w);
+    at = mix(place[from], place[to], w);
+  }
+  if (from == 6 && to == 5) {
+    // A janela dos projetos se desfaz de baixo para cima, e os caracteres entram girando na galáxia do fim.
+    float turn = clamp(a.y/3. + .5, 0., 1.);
+    w = smoothstep(0., 1., clamp((blend - .12 - .26*turn - .2*fract(seed*7.7))/.42, 0., 1.));
+    float off = smoothstep(0., 1., clamp((blend - .26*turn)/.35, 0., 1.))*(1. - w);
+    a += off*vec3(.26*sin(seed*61. + time*.8), .26*cos(seed*47. + time*.7) - .12, .9*(fract(seed*43.7) - .35));
+    b = tip(spin(tip(b, -.7), (1. - w)*2.6), .7);
+    p = mix(a, b, w);
+    at = mix(place[from], place[to], w);
   }
   float depth = max(4.4 - p.z*at.z, .05);
   vec2 q = p.xy*at.z*2.35/depth;
   gl_Position = vec4(q.x/aspect + at.x, q.y + at.y, 0., 1.);
   float size = mix(sa, sb, w)*px*4.4/depth, pick = fract(seed*91.7);
-  bool letter = pick < .3 && max(sa, sb) < 8.;
+  bool letter = pick < .3 + .3*whirl && max(sa, sb) < 8.;
   glyph = letter ? floor(fract(seed*531.3 + floor(time*.4 + seed*20.)*.37)*16.) : -1.;
   gl_PointSize = clamp(size*(letter ? 11. : 2.9), letter ? 7. : 1.5, 150.);
   // Assentada no retrato, a letra da célula fica do tamanho dela, e as outras viram só brilho.

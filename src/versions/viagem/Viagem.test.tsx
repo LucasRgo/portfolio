@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { projects } from '@/content/projects'
 import { renderApp } from '@/test/render'
 
@@ -30,5 +30,14 @@ describe('página principal', () => {
   it('o case volta para o próprio projeto na viagem', () => {
     renderApp('/projects/audit', 'pt')
     expect(screen.getByRole('link', { name: 'Voltar à viagem' })).toHaveAttribute('href', '/#audit')
+  })
+
+  it('o final abre o WhatsApp só com o que a pessoa escreveu', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    renderApp('/', 'pt')
+    fireEvent.change(screen.getByRole('textbox', { name: 'Sua mensagem para o Lucas' }), { target: { value: 'Quero 2 & 3?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'enviar no WhatsApp' }))
+    expect(new URL(String(open.mock.lastCall![0])).searchParams.get('text')).toBe('Quero 2 & 3?')
+    open.mockRestore()
   })
 })

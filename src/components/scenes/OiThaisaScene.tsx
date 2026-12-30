@@ -2,17 +2,17 @@ import type { L10n } from '@/content/types'
 import { productionAgents } from '@/content/agents'
 import { useLocale } from '@/i18n/useLocale'
 import { AgentBot, type Job } from './AgentBot'
-import { Act, Person, Pop, Say, Says, Scene, type Brand, type SceneProps, type Shot } from './Scene'
+import { Act, Person, Pop, Says, Scene, type Brand, type SceneProps, type Shot } from './Scene'
 import { ease, glide, span } from './useTimeline'
 
 const BRAND: Brand = { name: 'OiThaísa', logo: '/img/brands/oithaisa-logo.svg', from: '#013e9c', to: '#03143a', glow: '#29c5f6' }
 
+/** Poucos planos e longos: dá tempo de ler a fala e ver o que muda antes do próximo. */
 const SHOTS: Shot[] = [
-  { say: { pt: 'Todo cliente chama *ao mesmo tempo.*', en: 'Every customer calls *at the same time.*' }, ms: 2300 },
-  { say: { pt: 'Um *agente de IA* atende e resolve na conversa', en: 'An *AI agent* answers and solves it right there' }, ms: 5000 },
-  { say: { pt: 'Vários *agentes de IA,* cada um no seu trabalho', en: 'Many *AI agents,* each with its own job' }, ms: 3100 },
-  { say: { pt: '*Handoff para humano,* já com o resumo do caso', en: '*Human handoff,* with the case summary ready' }, ms: 2800 },
-  { say: { pt: 'Resolvem sozinhos e chamam uma pessoa *quando é a hora.*', en: 'They solve it alone and call a person *when it is time.*' }, ms: 2800 },
+  { say: { pt: 'Todo cliente chama *ao mesmo tempo.*', en: 'Every customer calls *at the same time.*' }, ms: 3800 },
+  { say: { pt: 'Um *agente de IA* atende e resolve na conversa', en: 'An *AI agent* answers and solves it right there' }, ms: 9600 },
+  { say: { pt: `*${productionAgents.length} agentes de IA,* cada um no seu trabalho`, en: `*${productionAgents.length} AI agents,* each with its own job` }, ms: 7000 },
+  { say: { pt: '*Handoff para humano,* já com o resumo do caso', en: '*Human handoff,* with the case summary ready' }, ms: 6600 },
 ]
 
 function Handset() {
@@ -41,8 +41,8 @@ const CALLS: Array<{ ch: Channel; x: number; y: number; r: number; text: L10n }>
 ]
 
 const TOOLS: Array<{ at: number; text: L10n }> = [
-  { at: 1.5, text: { pt: 'Localização no WhatsApp', en: 'Location on WhatsApp' } },
-  { at: 2.4, text: { pt: 'Chamou o guincho', en: 'Sent the tow truck' } },
+  { at: 3, text: { pt: 'Localização no WhatsApp', en: 'Location on WhatsApp' } },
+  { at: 4.6, text: { pt: 'Chamou o guincho', en: 'Sent the tow truck' } },
 ]
 
 /** Os agentes de produção de `content/agents`, com o trabalho de cada um em três palavras. */
@@ -87,28 +87,28 @@ export function OiThaisaScene(props: SceneProps) {
   const { l, locale } = useLocale()
   const pt = locale === 'pt'
   return (
-    <Scene brand={BRAND} shots={SHOTS} label={{ pt: 'agentes de IA que atendem clientes', en: 'AI agents that serve customers' }} {...props}>
+    <Scene brand={BRAND} shots={SHOTS} still={2} label={{ pt: 'agentes de IA que atendem clientes', en: 'AI agents that serve customers' }} {...props}>
       {(tl) => {
         const solo = tl.since(1)
         const shown = ease(span(solo, 0, 0.5)) * (1 - span(solo, tl.length(1), tl.length(1) + 0.25))
         return (
           <>
             <div className="absolute bottom-[.8em] left-[.9em] flex w-[9em] flex-col items-center" style={{ opacity: shown, transform: `translateY(${(1 - shown) * 2}em)` }}>
-              <AgentBot job="tow" s={solo} talking={solo > 3.2} className="w-[7.4em]" />
+              <AgentBot job="tow" s={solo} talking={solo > 6.8} className="w-[7.4em]" />
               <AiTag className="shadow-lg" />
             </div>
 
-            <Says tl={tl} shots={SHOTS.slice(0, -1)} />
+            <Says tl={tl} shots={SHOTS} />
 
             <Act tl={tl} at={0}>
               {(s) => {
                 // No fim, todos os chamados correm para onde o agente vai aparecer.
-                const pull = glide(span(s, 1.85, 2.5))
+                const pull = glide(span(s, 3, 3.9))
                 return (
                   <>
                     {CALLS.map((c, i) => {
-                      const p = i < 2 ? 1 : ease(span(s, i * 0.2 - 0.2, i * 0.2 + 0.1))
-                      const shake = Math.sin(s * 26 + i * 2) * 1.6 * (1 - pull)
+                      const p = i < 2 ? 1 : ease(span(s, i * 0.36 - 0.36, i * 0.36))
+                      const shake = Math.sin(s * 16 + i * 2) * 1.2 * (1 - pull)
                       return (
                         <div
                           key={c.text.en}
@@ -134,14 +134,14 @@ export function OiThaisaScene(props: SceneProps) {
               {(s) => (
                 <>
                   <div className="absolute top-[4.4em] right-[1.1em] left-[10.6em] flex flex-col gap-[.5em]">
-                    <Pop s={s} at={0.6} className="flex items-center gap-[.5em] self-end rounded-[.8em] rounded-br-none bg-white p-[.45em] font-semibold text-slate-900">
+                    <Pop s={s} at={1} className="flex items-center gap-[.5em] self-end rounded-[.8em] rounded-br-none bg-white p-[.45em] font-semibold text-slate-900">
                       <Icon ch="phone" />
                       <span>{pt ? 'Meu carro não liga!' : "My car won't start!"}</span>
                     </Pop>
-                    <div className="rounded-[.7em] border border-(--glow)/40 bg-[#021029]/85 px-[.7em] py-[.45em]" style={{ opacity: span(s, 1.1, 1.4) }}>
+                    <div className="rounded-[.7em] border border-(--glow)/40 bg-[#021029]/85 px-[.7em] py-[.45em]" style={{ opacity: span(s, 2.3, 2.7) }}>
                       <div className="flex justify-between font-bold">
                         <span className="text-(--glow)">tool calling</span>
-                        <span className="flex items-center gap-[.25em] text-emerald-400" style={{ opacity: span(s, 1.9, 2.1) }}>
+                        <span className="flex items-center gap-[.25em] text-emerald-400" style={{ opacity: span(s, 5.6, 5.9) }}>
                           <svg viewBox="0 0 24 24" fill="currentColor" className="size-[1em]">
                             <path d="M12 23s9-4 9-11V5l-9-4-9 4v7c0 7 9 11 9 11z" />
                           </svg>
@@ -149,16 +149,16 @@ export function OiThaisaScene(props: SceneProps) {
                         </span>
                       </div>
                       {TOOLS.map((tool) => {
-                        const done = s > tool.at + 0.5
+                        const done = s > tool.at + 0.9
                         return (
-                          <div key={tool.at} className="mt-[.25em] flex items-center gap-[.5em]" style={{ opacity: span(s, tool.at, tool.at + 0.15) }}>
+                          <div key={tool.at} className="mt-[.25em] flex items-center gap-[.5em]" style={{ opacity: span(s, tool.at, tool.at + 0.3) }}>
                             <span className={`w-[1em] text-center font-bold ${done ? 'text-emerald-400' : 'text-amber-300'}`}>{done ? '✓' : '›'}</span>
                             {l(tool.text)}
                           </div>
                         )
                       })}
                     </div>
-                    <Pop s={s} at={3.2} className="flex items-center gap-[.5em] self-start rounded-[.8em] rounded-bl-none bg-(--glow) px-[.7em] py-[.5em] font-bold text-[#03143a]">
+                    <Pop s={s} at={6.8} className="flex items-center gap-[.5em] self-start rounded-[.8em] rounded-bl-none bg-(--glow) px-[.7em] py-[.5em] font-bold text-[#03143a]">
                       <Wave s={s} />
                       {pt ? 'Guincho a caminho!' : 'Help is on the way!'}
                     </Pop>
@@ -172,9 +172,9 @@ export function OiThaisaScene(props: SceneProps) {
                 <>
                   <div className="absolute inset-x-[1.1em] top-[4.4em] grid grid-cols-2 gap-[.45em]">
                     {TEAM.map((a, i) => {
-                      const done = s > 1.1 + ((i * 5) % 6) * 0.24
+                      const done = s > 2.4 + ((i * 5) % 6) * 0.45
                       return (
-                        <Pop key={a.name.en} s={s} at={0.3 + i * 0.08} className={`flex items-center gap-[.5em] rounded-[.7em] border px-[.4em] py-[.25em] ${done ? 'border-emerald-400/60 bg-emerald-400/15' : 'border-white/15 bg-black/25'}`}>
+                        <Pop key={a.name.en} s={s} at={0.5 + i * 0.16} className={`flex items-center gap-[.5em] rounded-[.7em] border px-[.4em] py-[.25em] ${done ? 'border-emerald-400/60 bg-emerald-400/15' : 'border-white/15 bg-black/25'}`}>
                           <AgentBot job={a.bot} s={s + i * 0.4} talking={!done} happy={done} className="w-[2.1em]" />
                           <span className="min-w-0">
                             <b className="flex items-center gap-[.35em] whitespace-nowrap">{l(a.name)}</b>
@@ -192,12 +192,12 @@ export function OiThaisaScene(props: SceneProps) {
 
             <Act tl={tl} at={3}>
               {(s) => {
-                const go = glide(span(s, 1, 1.7))
+                const go = glide(span(s, 3, 4.2))
                 return (
                   <>
                     <div className="absolute inset-x-[1.6em] top-[7.2em] flex items-start justify-between text-center">
                       <div className="flex w-[7em] flex-col items-center gap-[.6em]">
-                        <AgentBot job="support" s={s} talking={s < 1.7} className="-mt-[1em] w-[4.6em]" />
+                        <AgentBot job="support" s={s} talking={s < 4.2} className="-mt-[1em] w-[4.6em]" />
                         <AiTag />
                       </div>
                       <div className="flex w-[7em] flex-col items-center gap-[.6em]">
@@ -210,7 +210,7 @@ export function OiThaisaScene(props: SceneProps) {
                     <div className="absolute top-[9.4em] left-[9.2em] h-px w-[8.6em] border-t-2 border-dashed border-white/30" />
                     <Pop
                       s={s}
-                      at={0.5}
+                      at={1.3}
                       className="absolute top-[5.2em] w-[8.8em] rounded-[.6em] bg-white p-[.6em] text-slate-900 shadow-xl"
                       style={{ left: `${8 + go * 2.8}em` }}
                     >
@@ -220,27 +220,6 @@ export function OiThaisaScene(props: SceneProps) {
                   </>
                 )
               }}
-            </Act>
-
-            <Act tl={tl} at={4}>
-              {(s) => (
-                <>
-                <div className="absolute inset-y-0 right-[1em] grid w-[9.6em] grid-cols-3 content-center gap-x-[.4em] gap-y-[.8em]">
-                  {TEAM.map((a, i) => (
-                    <Pop key={a.bot} s={s} at={0.2 + i * 0.1}>
-                      <AgentBot job={a.bot} s={s + i * 0.4} happy className="w-full" />
-                    </Pop>
-                  ))}
-                </div>
-                <div className="absolute inset-y-0 left-[1.1em] flex w-[15em] flex-col justify-center gap-[.9em] pb-[1em]">
-                  <Pop s={s} at={0.2} className="flex items-center gap-[.6em]">
-                    <b className="font-mono text-[6em] leading-[.8] font-extrabold tracking-[-.06em] text-(--glow)">{productionAgents.length}</b>
-                    <b className="text-[1.35em] leading-[1.1]">{pt ? 'agentes de IA em produção' : 'AI agents in production'}</b>
-                  </Pop>
-                  <Say text={SHOTS[4]!.say} s={s - 0.4} className="text-[1.4em]" />
-                </div>
-                </>
-              )}
             </Act>
           </>
         )

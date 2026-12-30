@@ -1,14 +1,10 @@
-import { PHOTO_POSITION } from '@/components/brand/photo'
-import { photoAscii } from '@/content/ascii'
-import { profile } from '@/content/profile'
+import { COLS, ROWS, cells } from '@/components/brand/photo'
 
 /** Sete formas para os mesmos caracteres. Cada uma: 4 floats (x, y, z, tamanho) e 4 bytes de cor por ponto. */
 export const FORMS = 7
 export const [GALAXY, PORTRAIT, SYSTEM, HOLE, FLIGHT, END, WINDOW] = [0, 1, 2, 3, 4, 5, 6] as const
 
 type Rgb = [number, number, number]
-/** A escala de scripts/ascii.mjs, do vazio ao denso. */
-const RAMP = ' .`:-=+*cox%#&@'
 
 function random(seed: number) {
   let a = seed
@@ -113,28 +109,15 @@ export function build(form: number, count: number) {
   }
 
   if (form === PORTRAIT) {
-    // O retrato em ASCII da página, célula por célula, no mesmo recorte da foto (caixa de 2.4 por 3).
-    const cols = Math.max(...photoAscii.map((line) => line.length))
-    const rows = photoAscii.length
-    const { width, height } = profile.photo
-    const fit = Math.max(2.4 / width, 3 / height)
-    const [w, h] = [width * fit, height * fit]
-    const left = -1.2 + (2.4 - w) * PHOTO_POSITION[0]
-    const top = 1.5 - (3 - h) * PHOTO_POSITION[1]
-    const cells: Array<[number, number, number]> = []
-    photoAscii.forEach((line, row) =>
-      [...line].forEach((ch, col) => {
-        const x = left + ((col + 0.5) / cols) * w
-        const y = top - ((row + 0.5) / rows) * h
-        const ink = Math.max(0, RAMP.indexOf(ch)) / (RAMP.length - 1)
-        if (ink && Math.abs(x) < 1.2 && Math.abs(y) < 1.5) cells.push([x, y, ink])
-      }),
-    )
+    // As mesmas células do retrato da página, na caixa de 2.4 por 3: a beirada já nasce rasgada.
+    const [w, h] = [2.4 / COLS, 3 / ROWS]
+    const lit = cells().filter((c) => c.ink)
+    const at = (col: number, row: number) => [(col + 0.5) * w - 1.2, 1.5 - (row + 0.5) * h] as const
     // Uma letra por célula desenha o rosto (marca 2, tamanho da célula); o resto é o brilho por baixo dela.
-    for (const [x, y, ink] of cells) put(x, y, 0, h / rows, mix(GREEN, PALE, ink ** 2), 0.12 + ink ** 1.6 * 1.1, 2)
+    for (const { col, row, ink } of lit) put(...at(col, row), 0, h, mix(GREEN, PALE, ink ** 2), 0.12 + ink ** 1.6 * 1.1, 2)
     while (i < count) {
-      const [x, y, ink] = cells[Math.floor(r() * cells.length)]!
-      put(x + ((r() - 0.5) * w) / cols, y + ((r() - 0.5) * h) / rows, 0, 0.8, GREEN, ink ** 2 * 0.09)
+      const c = lit[Math.floor(r() * lit.length)]!
+      put(...at(c.col + r() - 0.5, c.row + r() - 0.5), 0, 0.8, GREEN, c.ink ** 2 * 0.09)
     }
   }
 

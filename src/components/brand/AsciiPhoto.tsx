@@ -44,9 +44,9 @@ export function AsciiPhoto({ className = '' }: { className?: string }) {
     <div ref={box} aria-hidden="true" className={`absolute inset-0 overflow-hidden ${className}`}>
       <pre
         ref={pre}
-        className="print-down absolute top-0 left-0 origin-top-left bg-clip-text font-mono text-[10px] leading-[10px] font-bold whitespace-pre text-transparent [filter:brightness(1.35)_saturate(1.25)]"
-        // cada caractere pinta com a cor do pixel da própria foto que ele representa
-        style={{ ...style, backgroundImage: `url(${profile.photo.src})`, backgroundSize: '100% 100%' }}
+        className="print-down absolute top-0 left-0 origin-top-left bg-clip-text font-mono text-[10px] leading-[10px] font-bold whitespace-pre text-transparent"
+        // Verde de terminal, com a luz do pixel da foto que cada caractere representa.
+        style={{ ...style, backgroundImage: `linear-gradient(#2bff4a, #2bff4a), url(${profile.photo.src})`, backgroundSize: '100% 100%', backgroundBlendMode: 'color', filter: 'brightness(1.35)' }}
       >
         {photoAscii.join('\n')}
       </pre>

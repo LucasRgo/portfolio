@@ -7,6 +7,7 @@ import { galleryFor, videoFor } from '@/content/media'
 import type { AchievementId } from '@/fx/achievements'
 import { useFx } from '@/fx/useFx'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useReadyToType } from '@/hooks/useReadyToType'
 import { useLocale } from '@/i18n/useLocale'
 import { useTheme } from '@/theme/useTheme'
 import { complete, runCommand, type CommandContext, type CommandResult, type Effect } from './commands'
@@ -45,9 +46,11 @@ interface Props {
   /** Roteiro digitado ao montar e atalhos do rodapé. */
   script?: readonly string[]
   suggestions?: readonly string[]
+  /** O prompt já fica focado quando chega na tela. */
+  ready?: boolean
 }
 
-export function Terminal({ className = '', variant = 'hero', initialCommand, onExit, onCommand, script = AUTOPLAY, suggestions = SUGGESTIONS }: Props) {
+export function Terminal({ className = '', variant = 'hero', initialCommand, onExit, onCommand, script = AUTOPLAY, suggestions = SUGGESTIONS, ready = false }: Props) {
   const { t, locale, setLocale } = useLocale()
   const { theme, setTheme } = useTheme()
   const fx = useFx()
@@ -226,6 +229,8 @@ export function Terminal({ className = '', variant = 'hero', initialCommand, onE
   useEffect(() => {
     if (dock) inputRef.current?.focus({ preventScroll: true })
   }, [dock])
+
+  useReadyToType(inputRef, ready && autoplayDone)
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
