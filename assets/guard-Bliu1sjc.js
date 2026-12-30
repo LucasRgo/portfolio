@@ -1,0 +1,1 @@
+const c=10;function o(t){const n=[...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(%|por ?cento|percent)/gi)].map(l=>Number(l[1].replace(",","."))),e=n.length?Math.max(...n):null;return{percent:e,allowed:e!==null&&e<=10}}export{c as L,o as j};

@@ -1,0 +1,79 @@
+/* Cena "o caixa" do Sommelier de Código. Origem: sommelier/videos/em-estudo/robo-de-loja/cenas/caixa.
+   Aqui ela é técnica, então usa o verde da marca, e quem conta o tempo é a rolagem da página (ponte.js). */
+@font-face { font-family: "JetBrains Mono"; src: url(mono.woff2) format("woff2"); font-weight: 100 800; font-display: block; }
+:root {
+  --bg: #0a0d0b; --surface: #0e1110; --fg: #e4f0e4; --tinta: #07100a; --tinta-erro: #1a0a0d;
+  --accent: #2bff4a; --escuro: #128a2b; --red: #f7768e; --blue: #7aa2f7; --carimbo: #b3203f;
+  --grade-forte: #2bff4a24; --grade-fraca: #e4f0e416; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+/* Base de toda abertura. Cores e fonte vêm de fabrica/componentes/tokens.css. */
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#palco {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0;
+  background: var(--bg); color: var(--fg); font-family: var(--mono); font-variant-ligatures: none;
+  perspective: 1600px; perspective-origin: 50% 50%; user-select: none;
+}
+#palco *, #palco *::before, #palco *::after { box-sizing: border-box; }
+#mundo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+#mundo, .em3d { transform-style: preserve-3d; }
+.abs { position: absolute; }
+/* Quadriculado da marca (o mesmo de .quadro em componentes.css), para servir de chão ou parede em 3D. */
+.grade {
+  position: absolute;
+  background:
+    linear-gradient(var(--grade-forte) 2px, transparent 2px) 0 0 / 180px 180px,
+    linear-gradient(90deg, var(--grade-forte) 2px, transparent 2px) 0 0 / 180px 180px,
+    linear-gradient(var(--grade-fraca) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, var(--grade-fraca) 1px, transparent 1px) 0 0 / 36px 36px,
+    var(--surface);
+}
+/* Peças comuns das cenas do Tonho. Copiado de ../abertura/cena.css e passado para âmbar. */
+#palco { /* papel, parede e madeira mornos: os tons de tokens.css puxam para o verde */
+  --papel: #f3ead9; --papel-sombra: #d2c5ad; --surface: #0e1110; --linha: #3a2f21; --borda: #251d13; --codigo: #2bff4a;
+}
+.pe { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.ato { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 50% 50%; }
+.pe > svg { position: absolute; overflow: visible; }
+.pe text, .pe b { font-weight: 700; }
+/* Desenhado maior e reduzido, para seguir nítido quando a câmera chega perto. */
+.nitido { position: absolute; left: 0; top: 0; zoom: 2; transform: scale(.5) translate(var(--x), var(--y)); transform-origin: 0 0; }
+/* Parede desenhada pequena e ampliada: grande demais, ela estoura a memória de camadas do Chromium. */
+.parede { left: -2400px; top: -1800px; width: 2267px; height: 1440px; transform-origin: 0 0; will-change: transform;
+  background: linear-gradient(#2bff4a14 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, #2bff4a14 1px, transparent 1px) 0 0 / 40px 40px, var(--surface); }
+.prateleira { position: absolute; left: -260px; top: 130px; width: 2500px; height: 300px; will-change: transform; }
+.prateleira::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: var(--linha); border-bottom: 8px solid var(--borda); }
+.prateleira svg { position: absolute; bottom: 26px; overflow: visible; }
+
+.etiqueta .nitido { --x: -280px; --y: -196px; width: 560px; height: 190px; border-radius: 26px 26px 14px 14px; background: var(--papel); box-shadow: 0 6px 0 #b0a084, 0 12px 0 #857255; color: var(--tinta); font-weight: 700; }
+.etiqueta .furo { position: absolute; left: 24px; top: 22px; width: 26px; height: 26px; border-radius: 50%; background: #110e0a; }
+.etiqueta small { position: absolute; left: 34px; bottom: 32px; font-size: 62px; line-height: 70px; }
+.rolos { position: absolute; left: 124px; top: 20px; height: 150px; display: flex; font-size: 142px; line-height: 150px; }
+.rolos div { position: relative; width: 88px; height: 150px; overflow: hidden; }
+.rolos div.ponto { width: 44px; text-indent: -21px; }
+.rolos span { position: absolute; left: 0; top: 0; width: 88px; height: 150px; text-align: center; }
+
+.cliente > svg { left: -440px; top: -400px; width: 880px; height: 400px; }
+.cliente .nitido { --x: -440px; --y: -400px; width: 880px; text-align: center; font-weight: 700; white-space: nowrap; }
+.cliente p { margin: 34px 0 0; font-size: 72px; line-height: 90px; }
+.cliente h2 { margin: 14px 0 0; font-size: 126px; line-height: 150px; }
+
+.conta > div { position: absolute; left: -170px; top: -480px; width: 340px; height: 480px; padding-top: 66px; background: var(--papel); color: var(--tinta); text-align: center; font-weight: 700;
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 90% 100%, 80% 96%, 70% 100%, 60% 96%, 50% 100%, 40% 96%, 30% 100%, 20% 96%, 10% 100%, 0 96%); }
+.conta b { display: block; font-size: 88px; line-height: 100px; }
+.conta i { display: block; height: 12px; margin: 20px 34px 0; background: #bfae90; } .conta i:nth-of-type(2) { margin-right: 110px; }
+.conta strong { display: block; margin-top: 34px; font-size: 86px; line-height: 96px; color: var(--carimbo); }
+
+.lado i, .teto i, .tabua i { position: absolute; font-style: normal; }
+.lado i { left: 0; top: -820px; width: 200px; height: 820px; background: repeating-linear-gradient(#0000 0 60px, #1e1811 60px 122px, #0000 122px 130px), #857255; }
+.teto i { left: -200px; top: -200px; width: 400px; height: 200px; background: #a39274; }
+.painel i, .fundo i { left: -330px; top: -340px; width: 660px; height: 340px; }
+.painel i { background: linear-gradient(#7a5f3b 0 30px, #231a11 30px 38px, #49351f 38px); border-radius: 8px 8px 0 0; text-align: center; font-weight: 700; }
+.fundo i { background: #1d1610; }
+.lat i { left: 0; top: -340px; width: 290px; height: 340px; background: linear-gradient(#604a2d 0 30px, #2c2115 30px); }
+.painel b { position: absolute; left: 0; right: 0; top: 54px; font-size: 64px; line-height: 76px; color: var(--papel); letter-spacing: 14px; text-indent: 14px; }
+.painel u { position: absolute; left: 34px; right: 34px; top: 142px; height: 164px; border-radius: 12px; text-decoration: none; color: var(--tinta); font-size: 132px; line-height: 160px; box-shadow: 0 8px 0 #1d1610; }
+.sombra::after { content: ''; position: absolute; left: -330px; top: -150px; width: 660px; height: 300px; background: radial-gradient(closest-side, #000c, #0000); }
+
+.luz { position: absolute; inset: 0; background: radial-gradient(ellipse 66% 78% at 50% 48%, #0000 45%, #000b 100%); }
+.vertical .luz { background: radial-gradient(ellipse 90% 66% at 48% 44%, #0000 50%, #000a 100%); }
+html, body { background: #0e1110; }

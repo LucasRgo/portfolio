@@ -1,0 +1,1 @@
+function r(t,o){try{return(t==="local"?window.localStorage:window.sessionStorage).getItem(o)}catch{return null}}function a(t,o,e){try{(t==="local"?window.localStorage:window.sessionStorage).setItem(o,e)}catch{}}export{r,a as w};

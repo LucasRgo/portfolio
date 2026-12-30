@@ -1,14 +1,101 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="sommelier">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Lucas CJ dev</title>
-    <script type="module" crossorigin src="/assets/index-CQTVOILc.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DJpXEX0a.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lucas R. Goveia · AI Engineer</title>
+    <meta
+      name="description"
+      content="Lucas R. Goveia, AI Engineer in Goiânia, Brazil. I build AI platforms that run in production, on architecture that holds up at scale."
+    />
+    <meta name="theme-color" content="#0b0f0d" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <script>
+      // Aplica tema e idioma salvos antes da primeira pintura (evita flash).
+      ;(function () {
+        try {
+          var root = document.documentElement
+          var theme = localStorage.getItem('lrg.theme')
+          if (theme) root.setAttribute('data-theme', theme)
+          var stored = localStorage.getItem('lrg.locale')
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']
+          var locale = stored === 'pt' || stored === 'en' ? stored : null
+          for (var i = 0; !locale && i < langs.length; i++) {
+            var base = String(langs[i]).toLowerCase().split(/[-_]/)[0]
+            if (base === 'pt' || base === 'en') locale = base
+          }
+          root.setAttribute('lang', locale === 'pt' ? 'pt-BR' : 'en')
+        } catch (e) {}
+      })()
+    </script>
+    <script type="module" crossorigin src="/assets/index-qUEW8CY0.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-r7TVciU2.js">
+    <link rel="modulepreload" crossorigin href="/assets/LocaleContext-B8wvnnDI.js">
+    <link rel="modulepreload" crossorigin href="/assets/ThemeContext-Dj4q27r8.js">
+    <link rel="modulepreload" crossorigin href="/assets/ui-CcuupKzX.js">
+    <link rel="modulepreload" crossorigin href="/assets/themes-CaVfQ3eh.js">
+    <link rel="modulepreload" crossorigin href="/assets/preload-helper-HAdMZFT3.js">
+    <link rel="modulepreload" crossorigin href="/assets/home-CZw1aqSU.js">
+    <link rel="modulepreload" crossorigin href="/assets/slugs-CHKOc7s8.js">
+    <link rel="modulepreload" crossorigin href="/assets/onDemand-5ZDeo7e4.js">
+    <link rel="modulepreload" crossorigin href="/assets/later-DVqOAvYr.js">
+    <link rel="modulepreload" crossorigin href="/assets/routes-BDF4moOs.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-VYg-2MlN.css">
+    <link rel="preload" href="/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" crossorigin href="/assets/Shell-j6kcntJC.css">
+    <link rel="stylesheet" crossorigin href="/assets/helpers-D7dLZKhj.css">
+    <link rel="modulepreload" crossorigin href="/assets/Viagem-B9NDad-O.js">
+    <link rel="modulepreload" crossorigin href="/assets/Portrait-yRsVRkvL.js">
+    <link rel="modulepreload" crossorigin href="/assets/useFx-CP_Ps3Al.js">
+    <link rel="modulepreload" crossorigin href="/assets/FxContext-C9VjP34x.js">
+    <link rel="modulepreload" crossorigin href="/assets/useLocale-sh-Qwq5O.js">
+    <link rel="modulepreload" crossorigin href="/assets/profile-DZGrUGex.js">
+    <link rel="modulepreload" crossorigin href="/assets/photo-BvHYXtI2.js">
+    <link rel="modulepreload" crossorigin href="/assets/gravity-CZ7G0nmu.js">
+    <link rel="modulepreload" crossorigin href="/assets/gl-ByXa00LB.js">
+    <link rel="modulepreload" crossorigin href="/assets/host-BmqNK5Jf.js">
+    <link rel="modulepreload" crossorigin href="/assets/agents-BQdxlA5P.js">
+    <link rel="modulepreload" crossorigin href="/assets/useInView-CQ4-b3DD.js">
+    <link rel="modulepreload" crossorigin href="/assets/Shell-KIfcTjTI.js">
+    <link rel="modulepreload" crossorigin href="/assets/contact-DPla4i_v.js">
+    <link rel="modulepreload" crossorigin href="/assets/story-CC8NosOa.js">
+    <link rel="modulepreload" crossorigin href="/assets/LanguageSwitcher-DMfpWcIQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/achievements-CVw0Snrl.js">
+    <link rel="modulepreload" crossorigin href="/assets/storage-DQstfEQ9.js">
+    <link rel="modulepreload" crossorigin href="/assets/Typed-iFCdrxlN.js">
+    <link rel="modulepreload" crossorigin href="/assets/Face-CvK_QJln.js">
+    <link rel="modulepreload" crossorigin href="/assets/Numbers-BcrEzD3B.js">
+    <link rel="modulepreload" crossorigin href="/assets/helpers-DqbXGBpL.js">
+    <link rel="modulepreload" crossorigin href="/assets/Say-C5BFT7bL.js">
+    <link rel="modulepreload" crossorigin href="/assets/useReadyToType-BoVQOXn0.js">
+    <link rel="modulepreload" crossorigin href="/assets/useSettle-CawrON3A.js">
+    <link rel="modulepreload" crossorigin href="/assets/Win-B9z51x7S.js">
+    <link rel="modulepreload" crossorigin href="/assets/swap-fizhM0sA.js">
+    <link rel="modulepreload" crossorigin href="/assets/shared-AbJwZt9C.js">
+    <link rel="modulepreload" crossorigin href="/assets/guard-Bliu1sjc.js">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="v v-viagem v-space"><main><div style="--lead:90svh"><section class="es-part es-hero"><div><h1><span><span class="es-piece"><span data-after="0">Code</span></span> <span class="es-piece"><span data-after="190">got</span></span> <span class="es-piece"><span data-after="380">cheap.</span></span> </span><span class="es-answer"><span class="es-piece"><span class="opacity-0">Understanding</span></span> <span class="es-piece"><span class="opacity-0">didn't.</span></span> </span></h1><p><span data-after="250">I'm Lucas R. Goveia. This galaxy is made of code. Look closer: every star is a character, and writing one more costs next to nothing.</span></p><p class="es-prompt"><span>lucas@sommelierdecodigo:~$</span> <span data-after="700">scroll, or tap the robot</span></p></div></section></div></main></div></div>
+    <template id="abertura"><div class="v v-viagem v-space"><main><div style="--lead:90svh"><section class="es-part es-hero"><div><h1><span><span class="es-piece"><span data-after="0">Código</span></span> <span class="es-piece"><span data-after="190">ficou</span></span> <span class="es-piece"><span data-after="380">barato.</span></span> </span><span class="es-answer"><span class="es-piece"><span class="opacity-0">Entender,</span></span> <span class="es-piece"><span class="opacity-0">não.</span></span> </span></h1><p><span data-after="250">Sou Lucas R. Goveia. Esta galáxia é feita de código. Chegue perto: cada estrela é um caractere, e escrever mais um custa quase nada.</span></p><p class="es-prompt"><span>lucas@sommelierdecodigo:~$</span> <span data-after="700">role, ou toque no robô</span></p></div></section></div></main></div></template>
+    <script>(function(){
+var root=document.getElementById('root'),pt=document.getElementById('abertura');
+if(document.documentElement.lang==='pt-BR')root.innerHTML=pt.innerHTML;
+pt.remove();
+var nav=performance.getEntriesByType('navigation')[0];
+if(location.hash||(nav&&nav.type==='reload'&&Number(sessionStorage.getItem('viagem-y')))){root.textContent='';return}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var t0=window.typedSince=performance.now();
+if(!window.Highlight||!CSS.highlights)return;
+// O texto já está inteiro no lugar; o que falta escrever fica transparente, sem mexer em nada da página.
+var veil=new Highlight();CSS.highlights.set('por-escrever',veil);
+var bits=[].map.call(root.querySelectorAll('[data-after]'),function(el){
+var node=el.firstChild,range=new Range();range.selectNodeContents(node);veil.add(range);
+return{node:node,range:range,size:node.length,at:Number(el.dataset.after),pace:Math.min(24,650/node.length)}});
+(function tick(){var more=false,now=performance.now()-t0;
+bits.forEach(function(b){var n=Math.max(0,Math.min(b.size,Math.floor((now-b.at)/b.pace)));
+b.range.setStart(b.node,n);if(n<b.size)more=true});
+if(more&&bits[0].node.isConnected)requestAnimationFrame(tick);else CSS.highlights.delete('por-escrever')})()
+})()</script>
   </body>
 </html>

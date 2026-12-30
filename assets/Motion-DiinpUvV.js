@@ -1,0 +1,1 @@
+import{j as o}from"./vendor-r7TVciU2.js";import{L as i,d as n,M as r}from"./motion-Zq1Tt2YE.js";function a({children:t}){return o.jsx(i,{features:n,children:o.jsx(r,{reducedMotion:"user",children:t})})}export{a as M};
