@@ -3,7 +3,7 @@ import type { L10n } from './types'
 const whatsappNumber = '5563992060528'
 
 export const contact = {
-  email: 'lucas.lrg.0005@gmail.com',
+  email: 'lucas.lrg0005@gmail.com',
   linkedin: { href: 'https://www.linkedin.com/in/lucasrgoveiadev/', handle: 'lucasrgoveiadev' },
   github: { href: 'https://github.com/LucasRgo', handle: 'LucasRgo' },
   instagram: { href: 'https://www.instagram.com/lucass_cj/', handle: '@lucass_cj' },

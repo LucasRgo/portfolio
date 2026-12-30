@@ -6,14 +6,14 @@
 
 :root,
 [data-theme='sommelier'] {
-  --bg: #0b0f0d;
-  --surface: #111714;
-  --elevated: #172019;
-  --line: #24302a;
-  --fg: #e4ebe6;
-  --muted: #95a49b;
-  --accent: #4ade80;
-  --accent-fg: #04140a;
+  --bg: #0a0d0b;
+  --surface: #0e1110;
+  --elevated: #1a241e;
+  --line: #2a3b31;
+  --fg: #e4f0e4;
+  --muted: #8fa899;
+  --accent: #2bff4a;
+  --accent-fg: #07100a;
   --info: #7dd3fc;
   --warn: #fbbf24;
   --danger: #f87171;

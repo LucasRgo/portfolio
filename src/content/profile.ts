@@ -8,26 +8,28 @@ export const profile = {
   location: { pt: 'Goiânia, Goiás, Brasil', en: 'Goiânia, Goiás, Brazil' } satisfies L10n,
   timezone: { pt: 'horário de Brasília', en: 'Brasília time (BRT)' } satisfies L10n,
   positioning: {
-    pt: 'Construo plataformas de IA que rodam em produção, com arquitetura que aguenta escala.',
-    en: 'I build AI platforms that run in production, on architecture that holds up at scale.',
+    pt: 'Construo agentes de IA que trabalham de verdade: atendem por voz e WhatsApp, chamam ferramentas e passam por evals antes do deploy.',
+    en: 'I build AI agents that actually do the work: they answer by voice and WhatsApp, call tools and pass evals before every deploy.',
   } satisfies L10n,
   intro: {
-    pt: 'Atuo do domínio ao deploy: modelagem de domínio, backend em Go, Python e Node, frontend em React, infraestrutura, cloud e segurança.',
-    en: 'I work from domain to deploy: domain modeling, backends in Go, Python and Node, React frontends, infrastructure, cloud and security.',
+    pt: 'Do domínio ao deploy: agentes em Python, backend em Go, frontend em React e k3s em produção.',
+    en: 'From domain to deploy: agents in Python, backends in Go, React frontends and k3s in production.',
   } satisfies L10n,
+  /** Fecha o banner AI AGENTS do `cat mission.txt` no hero. */
+  mission: { pt: 'que trabalham de verdade.', en: 'that actually do the work.' } satisfies L10n,
   /** Saida do comando whoami no terminal do hero. */
   whoami: {
     pt: [
       'lucas r. goveia',
       'engenheiro de ia na solidy benefícios / growth solutions',
-      'do domínio ao deploy: go, python, node, react, kubernetes',
-      'fedora + terminal. agentes de ia na implementação, guiados por tdd.',
+      'do domínio ao deploy: python, go, react, k3s',
+      'terminal + agentes de ia na implementação, guiados por tdd.',
     ],
     en: [
       'lucas r. goveia',
       'ai engineer at solidy benefícios / growth solutions',
-      'domain to deploy: go, python, node, react, kubernetes',
-      'fedora + terminal. ai agents for implementation, driven by tdd.',
+      'domain to deploy: python, go, react, k3s',
+      'terminal + ai agents for implementation, driven by tdd.',
     ],
   } satisfies L10n<string[]>,
   photo: {

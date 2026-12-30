@@ -81,7 +81,16 @@ describe('placeholders', () => {
     ])
   })
 
-  it('Growthflix segue marcada como pendente até o conteúdo chegar', () => {
-    expect(hasPlaceholder(getProject('growthflix')!.summary.pt)).toBe(true)
+  it('nenhum conteúdo publicado tem marcador pendente', () => {
+    expect(hasPlaceholder(JSON.stringify([projects, freelance, lab]))).toBe(false)
+  })
+
+  it('números de destaque são inteiros não negativos com rótulo nos dois idiomas', () => {
+    for (const p of projects) {
+      for (const stat of p.stats ?? []) {
+        expect(Number.isInteger(stat.value) && stat.value >= 0, `${p.slug}: ${stat.value}`).toBe(true)
+        expect(stat.label.pt && stat.label.en).toBeTruthy()
+      }
+    }
   })
 })

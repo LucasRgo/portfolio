@@ -86,3 +86,255 @@
     animation: none;
   }
 }
+
+/* ---------- Efeitos ---------- */
+
+@layer components {
+  /* Brilho que segue o ponteiro (useSpotlight grava --mx/--my). */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--accent) 13%, transparent),
+      transparent 65%
+    );
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  /* Linhas de CRT. */
+  .scanlines {
+    background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--fg) 4%, transparent) 0 1px,
+      transparent 1px 3px
+    );
+  }
+
+  .terminal-glow {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--accent) 8%, transparent),
+      0 30px 80px -20px color-mix(in oklab, var(--accent) 18%, transparent),
+      0 25px 50px -12px rgb(0 0 0 / 0.5);
+  }
+
+  .text-glow {
+    text-shadow: 0 0 18px color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+
+  /* Fita rolando sem fim (o conteúdo vem duplicado). */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+  .marquee-reverse {
+    animation-direction: reverse;
+  }
+  .marquee-pause:hover .marquee {
+    animation-play-state: paused;
+  }
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  /* Arestas do diagrama: tracejado correndo na direção do fluxo. */
+  .edge-flow {
+    stroke-dasharray: 5 7;
+    animation: edge-flow 1.1s linear infinite;
+  }
+
+  .train-run {
+    animation: train-run 6s linear forwards;
+  }
+  .train-smoke {
+    animation: smoke 0.6s steps(2, end) infinite;
+  }
+
+  .toast-timer {
+    animation: toast-timer 4.6s linear forwards;
+  }
+
+  /* Varredura de scanner (QualityAI, detecção). */
+  .scan-sweep {
+    animation: scan-sweep 2.6s ease-in-out infinite;
+  }
+
+  .glitch-hover:hover {
+    animation: glitch 0.35s steps(2, end) 1;
+  }
+
+  .float-slow {
+    animation: float 6s ease-in-out infinite;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes edge-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes train-run {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-110%);
+  }
+}
+
+@keyframes smoke {
+  50% {
+    transform: translateY(-3px);
+    opacity: 0.6;
+  }
+}
+
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes scan-sweep {
+  0%,
+  100% {
+    transform: translateY(0%);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(var(--scan-distance, 220px));
+  }
+}
+
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+    text-shadow: none;
+  }
+  33% {
+    transform: translate(-2px, 1px);
+    text-shadow: 2px 0 var(--danger), -2px 0 var(--info);
+  }
+  66% {
+    transform: translate(2px, -1px);
+    text-shadow: -2px 0 var(--danger), 2px 0 var(--info);
+  }
+  100% {
+    transform: translate(0);
+    text-shadow: none;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Troca de tema: o ThemeProvider anima o clip-path da nova visão em círculo. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee,
+  .edge-flow,
+  .train-smoke,
+  .scan-sweep,
+  .float-slow,
+  .glitch-hover:hover {
+    animation: none;
+  }
+}
+
+/* Anel pulsando em volta do bloco "meu escopo" do diagrama. */
+@keyframes diagram-pulse {
+  0%, 100% { opacity: 0.25; stroke-width: 1; }
+  50% { opacity: 1; stroke-width: 3; }
+}
+.diagram-pulse {
+  animation: diagram-pulse 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram-pulse { animation: none; }
+}
+
+/* Saídas ricas do terminal: o retrato em ASCII "imprime" de cima para baixo, o banner varre da
+   esquerda e as linhas sobem em sequência (atraso por --i). */
+@keyframes print-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes print-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.print-down {
+  animation: print-down 1.2s steps(28) both;
+}
+.print-right {
+  animation: print-right 0.9s steps(24) both;
+}
+.rise-in {
+  animation: rise-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms));
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-down,
+  .print-right,
+  .rise-in {
+    animation: none;
+  }
+}
+
+@keyframes agent-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

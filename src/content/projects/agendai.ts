@@ -17,6 +17,7 @@ export const agendai: Project = {
     { pt: 'isolamento multitenant', en: 'multitenant isolation' },
   ],
   stack: ['Django', 'HTMX', 'Docker', 'Redis'],
+  illustration: 'booking',
   media: {
     kind: 'youtube',
     id: 'cIUXZlHVqK0',

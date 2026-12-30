@@ -43,5 +43,11 @@ export const audit: Project = {
     { pt: 'backup com XtraBackup e binlog', en: 'XtraBackup and binlog backups' },
   ],
   stack: ['GitHub Actions', 'pytest', 'Vitest', 'Dokploy', 'MySQL', 'Percona Toolkit', 'XtraBackup'],
+  stats: [
+    { value: 5, label: { pt: 'repositórios no plano de migração', en: 'repositories in the migration plan' } },
+    { value: 2, label: { pt: 'suítes de teste no gate de deploy', en: 'test suites gating every deploy' } },
+    { value: 0, label: { pt: 'deploys sem testes verdes', en: 'deploys without green tests' } },
+  ],
+  illustration: 'pipeline',
   confidential: true,
 }

@@ -15,6 +15,7 @@ export const detection: Project = {
     { pt: 'inferência com ONNX', en: 'ONNX inference' },
   ],
   stack: ['Python', 'Flask', 'ONNX', 'React', 'Fabric.js'],
+  illustration: 'detection',
   media: {
     kind: 'youtube',
     id: '4jSHvC8fDk0',

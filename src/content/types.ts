@@ -22,6 +22,17 @@ export type Media =
   | { kind: 'image'; src: string; alt: L10n }
   | { kind: 'gallery'; images: Array<{ src: string; alt: L10n }> }
 
+/** Numero de destaque, animado ao entrar na tela. So numeros com fonte verificavel. */
+export interface Stat {
+  value: number
+  prefix?: string
+  suffix?: string
+  label: L10n
+}
+
+/** Ilustracoes animadas (desenhos) para projetos sem tela publica. Ver components/illustrations. */
+export type IllustrationId = 'oithaisa' | 'qualityia' | 'growthflix' | 'pipeline' | 'booking' | 'detection'
+
 export interface CaseStudy {
   problem: L10n<string[]>
   architecture: L10n<string[]>
@@ -93,6 +104,8 @@ export interface Project {
   /** Projeto com dados internos: mostra o aviso de confidencialidade. */
   confidential?: boolean
   media?: Media
+  stats?: Stat[]
+  illustration?: IllustrationId
   diagram?: Diagram
   links?: Array<{ label: L10n; href: string }>
   caseStudy?: CaseStudy
@@ -115,4 +128,33 @@ export interface LabEntry {
   summary: L10n
   stack: string[]
   href?: string
+}
+
+export interface Testimonial {
+  id: string
+  author: string
+  project: L10n
+  /** Citacao original (em portugues) e traducao. Ausente quando o cliente so deu a nota. */
+  quote?: L10n
+  rating: 1 | 2 | 3 | 4 | 5
+  /** Projeto do portfólio a que a avaliação se refere, quando ele tem página. */
+  slug?: string
+  /** Foto de perfil. Sem ela, o cartao mostra as iniciais. */
+  avatar?: string
+  /** Print da avaliacao original. */
+  image: { src: string; width: number; height: number }
+}
+
+export interface Cert {
+  id: string
+  name: string
+  issuer: string
+  topic: L10n
+  image: string
+}
+
+export interface StackGroup {
+  id: string
+  label: L10n
+  items: string[]
 }

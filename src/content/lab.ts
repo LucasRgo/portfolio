@@ -1,4 +1,3 @@
-import { fill } from './placeholder'
 import { same, type LabEntry } from './types'
 
 export const lab: LabEntry[] = [
@@ -28,12 +27,5 @@ export const lab: LabEntry[] = [
       en: 'Capital allocation algorithm based on the Kelly Criterion, documented in a whitepaper.',
     },
     stack: [],
-  },
-  {
-    slug: 'sommelier',
-    name: same('Sommelier de Código'),
-    summary: { pt: 'Conteúdo técnico em vídeo.', en: 'Technical content on video.' },
-    stack: [],
-    href: fill('link do Sommelier de Código'),
   },
 ]

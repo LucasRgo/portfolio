@@ -1,0 +1,81 @@
+.nv-ship { position: relative; z-index: 2; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100svh; min-height: 40rem; padding: 1.6rem var(--pad) 4.6rem; pointer-events: none; }
+.nv-ship button, .nv-ship a, .nv-ship .es-win, .nv-ship figure, .nv-who > * { pointer-events: auto; }
+.nv-command { position: relative; z-index: 30; pointer-events: auto; }
+.nv-line { display: flex; align-items: center; gap: .7rem; min-height: 3rem; font-size: clamp(1.1rem, 1.7vw, 1.6rem); cursor: text; }
+.nv-user { color: var(--g); font-weight: 700; white-space: nowrap; }
+.nv-line input { min-width: 0; padding: 0; background: none; color: #fff; font: inherit; outline: none; caret-color: var(--g); caret-shape: block; cursor: text; }
+.nv-line i { width: .6em; height: 1.15em; margin-left: -.7rem; background: var(--g); }
+.nv-comment { min-width: 0; margin-left: .6rem; font-size: .7em; color: #8fa895; white-space: nowrap; }
+.nv-line:hover .nv-comment { color: #fff; }
+.nv-options { position: absolute; top: 100%; left: 0; width: min(38rem, 100%); padding: .5rem; background: #0a0f0c; border: 1px solid #2bff4a8c; border-radius: .75rem; box-shadow: 0 0 60px #2bff4a33, 0 30px 80px #000; }
+.nv-options li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem .9rem; border-radius: .4rem; font-size: 1.05rem; cursor: pointer; }
+.nv-options li span { color: #a5bbaa; }
+.nv-options li[role='option']:hover { background: #2bff4a26; }
+.nv-options li[aria-selected='true'], .nv-options li[aria-selected='true']:hover { background: var(--g); color: #07100a; }
+.nv-options li[aria-selected='true'] span { color: inherit; }
+.nv-options .nv-missing { color: #f7768e; cursor: default; }
+.nv-following { position: absolute; right: var(--pad); bottom: 1.2rem; padding: .7rem 0; font-size: 1rem; cursor: pointer; }
+.nv-following b { color: var(--g); text-decoration: underline; text-underline-offset: .3em; }
+.nv-following:hover b { color: #fff; }
+.nv-title p { margin-top: .5rem; font-size: 1.1rem; }
+.nv-panel { display: flex; flex-direction: column; min-height: 0; }
+.nv-body { flex: 1; min-height: 0; padding-top: 1.2rem; }
+@media (prefers-reduced-motion: no-preference) { .nv-arrive { animation: nv-arrive .75s cubic-bezier(.16, 1, .3, 1) both; } }
+@keyframes nv-arrive { from { opacity: 0; transform: perspective(900px) translateZ(-320px) rotateX(6deg); } }
+.v-nave h1, .v-nave h2 { font-weight: 800; letter-spacing: -.065em; line-height: 1; text-wrap: balance; }
+.v-nave h1 { font-size: clamp(1.7rem, 3.3vw, 3.6rem); color: var(--g); text-shadow: 0 0 40px #2bff4a4d; }
+.v-nave h2 { font-size: clamp(2rem, 3.4vw, 3.6rem); }
+
+.nv-home { display: grid; grid-template-columns: minmax(0, 1.25fr) auto; gap: clamp(1.5rem, 4vw, 4rem); height: 100%; }
+.nv-who { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 1.4rem; min-height: 0; }
+.nv-title { display: flex; align-items: center; gap: 1.4rem; }
+.nv-title svg { flex: none; width: clamp(4rem, 7vw, 7.5rem); color: var(--g); filter: drop-shadow(0 0 18px #2bff4a73); }
+.nv-who > .terminal-glow { min-height: 0; height: 100%; }
+.nv-ascii { height: 100%; aspect-ratio: 4 / 5; justify-self: end; }
+.nv-ascii figure { border-color: #2bff4a59; }
+.nv-projects { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; align-items: center; height: 100%; }
+.nv-projects .es-win { max-width: 74rem; }
+.nv-files button { width: 100%; padding: .6rem .8rem; text-align: left; font-size: 1.05rem; color: #b9cdbd; border-radius: .4rem; cursor: pointer; }
+.nv-files button:hover { background: #2bff4a1f; color: #fff; }
+.nv-files button[aria-current='true'] { color: #07100a; background: var(--g); font-weight: 800; }
+.nv-projects .es-project { gap: 2rem; padding: 1.6rem; }
+.nv-side { display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; width: min(31rem, 42%); height: 100%; }
+.nv-tools { word-spacing: .6em; font-size: .85rem !important; color: #a5bbaa; }
+.nv-guard { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 3rem; align-items: center; height: 100%; }
+.nv-guard p { margin-top: 1.2rem; line-height: 1.6; color: #c6d8ca; }
+.nv-screen { position: relative; aspect-ratio: 16 / 9; }
+.nv-clients { columns: 3; column-gap: 1.2rem; max-width: 72rem; }
+.nv-clients button { display: block; width: 100%; margin-bottom: 1.2rem; padding: .8rem; border-radius: .8rem; background: #fff; break-inside: avoid; cursor: zoom-in; box-shadow: 0 0 0 1px #2bff4a; }
+.nv-clients button:hover { box-shadow: 0 0 0 3px #2bff4a, 0 0 40px #2bff4a66; }
+.nv-clients img { width: 100%; height: auto; }
+.nv-contact { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; text-align: center; }
+.nv-contact .nv-hold { flex: 1; width: 100%; min-height: 0; }
+.nv-contact h2 { color: var(--g); }
+.nv-contact .v-links { justify-content: center; margin-top: 1rem; }
+.nv-contact img { width: 9.5rem; height: auto; margin-top: 1rem; }
+@media (min-width: 901px) and (max-height: 740px) {
+  .nv-ship { padding-top: .9rem; padding-bottom: 4.2rem; }
+  .nv-body { padding-top: .7rem; }
+  .nv-projects .es-win { max-width: 56rem; }
+  .nv-projects .es-project { gap: 1.4rem; padding: 1rem; }
+  .nv-who { gap: .9rem; }
+  .nv-side { gap: .9rem; }
+  .nv-side h2 { font-size: 1.7rem; }
+  .nv-screen { max-height: 24rem; }
+}
+@media (max-width: 900px) {
+  .nv-ship { height: auto; min-height: 100svh; padding-bottom: 6rem; }
+  .nv-user span { display: none; }
+  .nv-line { font-size: 1.15rem; }
+  .nv-comment { overflow: hidden; text-overflow: ellipsis; }
+  .nv-options li { padding-block: .85rem; }
+  .nv-home, .nv-projects, .nv-guard { grid-template-columns: minmax(0, 1fr); height: auto; align-content: start; }
+  .nv-ascii { order: -1; width: 100%; height: auto; }
+  .nv-files { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .nv-files button { width: auto; }
+  .nv-guard { gap: 1.6rem; }
+  .nv-clients { columns: 1; }
+  .nv-side { width: 100%; height: auto; padding-top: 36svh; }
+  .nv-side h2 { display: none; }
+  .nv-contact { height: calc(100svh - 16rem); }
+}

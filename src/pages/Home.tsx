@@ -1,4 +1,16 @@
+import { AgentsSection } from '@/components/home/AgentsSection'
+import { Certs } from '@/components/home/Certs'
+import { ContactSection } from '@/components/home/ContactSection'
+import { FreelanceSection } from '@/components/home/FreelanceSection'
+import { GuardStory } from '@/components/home/GuardStory'
 import { Hero } from '@/components/home/Hero'
+import { LabSection } from '@/components/home/LabSection'
+import { SectionHeading } from '@/components/home/SectionHeading'
+import { SommelierSection } from '@/components/home/SommelierSection'
+import { StackSection } from '@/components/home/StackSection'
+import { TechMarquee } from '@/components/home/TechMarquee'
+import { Testimonials } from '@/components/home/Testimonials'
+import { RevealGroup, RevealItem } from '@/components/motion/Reveal'
 import { ProjectCard } from '@/components/projects/ProjectCard'
 import { projects } from '@/content/projects'
 import { useLocale } from '@/i18n/useLocale'
@@ -10,24 +22,32 @@ export function Home() {
   return (
     <>
       <Hero />
-      <section id="projects" aria-labelledby="projects-title" className="mx-auto max-w-6xl px-5 pt-12 pb-20 sm:pt-16">
-        <p className="font-mono text-sm text-muted">
-          <span className="text-accent">$</span> ls projects/
-        </p>
-        <h2 id="projects-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {t.sections.projects}
-        </h2>
-        <p className="mt-3 max-w-2xl text-muted">{t.sections.projectsLead}</p>
+      <TechMarquee />
+      <GuardStory />
+      <AgentsSection />
+
+      <section id="projects" aria-labelledby="projects-title" className="mx-auto max-w-6xl px-5 pt-16 pb-20 sm:pt-20">
+        <SectionHeading id="projects-title" command="ls projects/" title={t.sections.projects} lead={t.sections.projectsLead} />
 
         <div className="mt-10 grid gap-6">
           {featured && <ProjectCard project={featured} index={0} variant="featured" />}
-          <div className="grid gap-6 md:grid-cols-2">
+          <RevealGroup className="grid gap-6 md:grid-cols-2">
             {rest.map((project, i) => (
-              <ProjectCard key={project.slug} project={project} index={i + 1} />
+              <RevealItem key={project.slug} className="h-full">
+                <ProjectCard project={project} index={i + 1} />
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         </div>
       </section>
+
+      <SommelierSection />
+      <StackSection />
+      <FreelanceSection />
+      <Testimonials />
+      <LabSection />
+      <Certs />
+      <ContactSection />
     </>
   )
 }

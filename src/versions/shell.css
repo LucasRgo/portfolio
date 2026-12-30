@@ -1,0 +1,9 @@
+@font-face { font-family: 'Archivo V'; src: url('./archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+.v { --pad: clamp(1.25rem, 5vw, 5rem); position: relative; min-height: 100svh; overflow-x: clip; }
+.v a, .v button { color: inherit; }
+.v-top { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; padding: 1.4rem var(--pad); font-weight: 600; }
+.v-top a, .v-top button { padding: .5rem 0; cursor: pointer; }
+.v-top a:hover, .v-top button:hover { text-decoration: underline; text-underline-offset: .3em; }
+.v-links { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; }
+.v-links a { display: inline-block; padding: .45rem 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em; }
+.v-links a:hover { text-decoration-thickness: 3px; }

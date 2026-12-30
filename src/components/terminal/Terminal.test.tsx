@@ -29,9 +29,20 @@ describe('<Terminal />', () => {
   it('com movimento reduzido mostra o roteiro inteiro sem animação', () => {
     setup()
     const log = screen.getByRole('log')
-    expect(within(log).getByText('lucas r. goveia')).toBeInTheDocument()
-    expect(within(log).getByRole('link', { name: 'oithaisa/' })).toHaveAttribute('href', '/projects/oithaisa')
-    expect(within(log).getByText('# OiThaísa')).toBeInTheDocument()
+    // neofetch: no hero só os dados (a foto fica fora do terminal)
+    expect(within(log).queryByRole('img')).not.toBeInTheDocument()
+    expect(within(log).getByText('voice agents · tools · evals')).toBeInTheDocument()
+    // cat mission.txt: banner em ASCII com a frase inteira para leitor de tela
+    expect(within(log).getByText('AI agents that actually do the work.')).toBeInTheDocument()
+    // ls: blocos que rodam comandos
+    expect(within(log).getByRole('button', { name: /agents\/.*in production/ })).toBeInTheDocument()
+  })
+
+  it('os blocos do ls rodam o comando', async () => {
+    const user = setup()
+    const log = screen.getByRole('log')
+    await user.click(within(log).getByRole('button', { name: /resume\.pdf/ }))
+    expect(within(log).getAllByText('resume').length).toBeGreaterThan(0)
   })
 
   it('executa o comando digitado ao apertar Enter', async () => {
@@ -74,4 +85,28 @@ describe('<Terminal />', () => {
     await user.type(screen.getByLabelText(/type a terminal command/i), 'clear{Enter}')
     expect(within(screen.getByRole('log')).queryByText('lucas r. goveia')).not.toBeInTheDocument()
   })
+
+  it('Tab completa o comando e lista as opções quando há várias', async () => {
+    const user = setup()
+    const input = screen.getByLabelText(/type a terminal command/i)
+    await user.type(input, 'neo')
+    await user.keyboard('{Tab}')
+    expect(input).toHaveValue('neofetch ')
+    await user.clear(input)
+    await user.type(input, 'hi')
+    await user.keyboard('{Tab}')
+    expect(screen.getByTestId('completions')).toHaveTextContent('hire')
+    expect(screen.getByTestId('completions')).toHaveTextContent('history')
+  })
+
+  it('history lembra o que foi digitado, mesmo depois de outros comandos', async () => {
+    const user = setup()
+    const input = screen.getByLabelText(/type a terminal command/i)
+    await user.type(input, 'whoami{Enter}')
+    await user.type(input, 'history{Enter}')
+    await user.type(input, 'ls{Enter}')
+    const log = screen.getByRole('log')
+    expect(log.textContent).toMatch(/history\s+1\s+whoami/)
+  })
 })
+

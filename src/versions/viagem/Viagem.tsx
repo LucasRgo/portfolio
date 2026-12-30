@@ -1,0 +1,470 @@
+import { useInView } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { Portrait } from '@/components/brand/Portrait'
+import { HOST } from '@/components/terminal/commands'
+import { Terminal } from '@/components/terminal/Terminal'
+import { core, crew } from '@/content/crew'
+import { projects } from '@/content/projects'
+import { slogan } from '@/content/story'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import type { L10n } from '@/i18n/locale'
+import { useLocale } from '@/i18n/useLocale'
+import { ContactLinks, Shell } from '../Shell'
+import { Face } from '../espaco/Face'
+import { Pilot } from '../espaco/Pilot'
+import { Numbers } from '../espaco/ProjectBody'
+import { Typed } from '../espaco/Typed'
+import { Sky } from '../espaco/Sky'
+import { placesFor, type View } from '../espaco/places'
+import { Prompt, Win } from '../espaco/Win'
+import { END, FLIGHT, GALAXY, HOLE, PORTRAIT, SYSTEM, TILT, WINDOW, planets, center } from '../espaco/forms'
+import { between, placeOver, seatAt, seatDock, seatLabels, sit, spring } from '../espaco/helpers'
+import { clamp, lerp, smooth } from '../gl'
+import { numbers } from '../shared'
+import { Attack } from './Attack'
+import { Flight } from './Flight'
+
+/** A forma do céu em cada seção da página, na ordem. */
+const SCENES = [GALAXY, PORTRAIT, SYSTEM, HOLE, FLIGHT, END] as const
+const [ME, AGENTS, GUARD, WORK, FINAL] = [1, 2, 3, 4, 5] as const
+
+/** Um planeta do mapa por seção. O sol é o robô. */
+const stops: Array<{ section: number; label: L10n }> = [
+  { section: 1, label: { pt: 'quem sou', en: 'who I am' } },
+  { section: 2, label: { pt: 'agentes', en: 'agents' } },
+  { section: 3, label: { pt: 'guardrails', en: 'guardrails' } },
+  { section: 4, label: { pt: 'projetos', en: 'projects' } },
+  { section: 5, label: { pt: 'contato', en: 'contact' } },
+  { section: 0, label: { pt: 'início', en: 'start' } },
+]
+const SCRIPT = ['whoami'] as const
+const SHORTCUTS = ['cat mission.txt', 'agents', 'ls projects', 'help'] as const
+
+const KEPT = 'viagem-y'
+let kept: number | null | undefined
+
+/** Recarregar a página devolve a pessoa ao ponto em que estava. Só responde na primeira montagem depois do recarregamento. */
+function reloadedAt() {
+  if (kept !== undefined) return kept
+  const [entry] = performance.getEntriesByType?.('navigation') ?? []
+  const saved = sessionStorage.getItem(KEPT)
+  sessionStorage.removeItem(KEPT)
+  const same = entry && (entry as PerformanceNavigationTiming).type === 'reload' && new URL(entry.name).pathname === window.location.pathname
+  kept = same && saved ? Number(saved) : null
+  // O modo estrito monta duas vezes seguidas; depois disso a resposta já não vale.
+  window.setTimeout(() => (kept = null))
+  return kept
+}
+
+/** A viagem: a rolagem conduz, e os mesmos caracteres viram cada cenário. */
+export default function Viagem() {
+  const { l } = useLocale()
+  const [revealed, setRevealed] = useState(false)
+  const [talking, setTalking] = useState(false)
+  const reduced = usePrefersReducedMotion()
+  const story = useRef<HTMLDivElement>(null)
+  const labels = useRef<Array<HTMLButtonElement | null>>([])
+  const chat = useRef<HTMLDivElement>(null)
+  const pilot = useRef<HTMLButtonElement>(null)
+  const planetsOnMap = useRef<Array<HTMLButtonElement | null>>([])
+  const map = useRef({ goal: 0, at: 0 })
+  const [open, setOpen] = useState(false)
+  const [here, setHere] = useState(0)
+  const photo = useRef<HTMLDivElement>(null)
+  const travel = useRef(0)
+  const stage = useRef(-1)
+  const loose = useRef(0)
+  /** Quanto a janela do terminal já abriu e quanto a conversa já caiu: seguem a rolagem com um pouco de inércia. */
+  const drift = useRef({ shown: 0, fall: 0 })
+  const frame = useRef<HTMLDivElement>(null)
+  const intro = useRef<HTMLDivElement>(null)
+  const [agent, setAgent] = useState(0)
+  const chosen = crew[agent] ?? core
+  const [denied, setDenied] = useState(false)
+  const [answered, setAnswered] = useState(false)
+  const attacked = useInView(chat, { once: true, amount: 0.6 })
+  // Planetas: quem está sob o ponteiro, quem está escolhido e a mola de cada um.
+  const touch = useRef({ agent: 0, over: -1, stop: -1, picked: -1, heat: [...planets, center].map(() => 0), speed: [...planets, center].map(() => 0) })
+
+  useEffect(() => {
+    if (!attacked) return
+    const id = window.setTimeout(() => setAnswered(true), 1400)
+    return () => window.clearTimeout(id)
+  }, [attacked])
+
+  const choose = (i: number) => {
+    setAgent(i)
+    touch.current.agent = i
+    touch.current.speed[i]! += 16
+  }
+
+  useEffect(() => {
+    map.current.goal = open ? 1 : 0
+    if (!open) return
+    const close = () => touch.current.picked < 0 && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('wheel', close, { passive: true })
+    window.addEventListener('touchmove', close, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('wheel', close)
+      window.removeEventListener('touchmove', close)
+    }
+  }, [open])
+
+  /** O salto acontece atrás do mapa; ao fechar, os planetas já se desfazem no destino. */
+  const land = (section: number) => {
+    const el = story.current?.children[section]
+    // Quem escolhe "quem sou" no mapa já chega com o terminal aberto.
+    const ahead = section === ME && !reduced && window.innerWidth > 900 ? window.innerHeight * 0.7 : 0
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ahead, behavior: 'instant' })
+    stage.current = -1
+    touch.current.picked = -1
+    touch.current.stop = -1
+    setOpen(false)
+    pilot.current?.focus({ preventScroll: true })
+  }
+  /** O planeta explode em luz antes da partida. */
+  const depart = (i: number) => {
+    const t = touch.current
+    if (t.picked >= 0) return
+    if (reduced) return land(stops[i]!.section)
+    t.picked = i
+    t.speed[i]! += 22
+    window.setTimeout(() => land(stops[i]!.section), 420)
+  }
+
+  // Links de fora (case, terminal, voltar do navegador) chegam direto na seção ou no projeto.
+  const { hash, key } = useLocation()
+  useEffect(() => {
+    const back = reloadedAt()
+    if (back !== null) {
+      window.scrollTo({ top: back, behavior: 'instant' })
+      stage.current = -1
+      return
+    }
+    const id = hash.slice(1)
+    const el = document.getElementById(projects.some((p) => p.slug === id) ? 'projects' : id)
+    if (!id || !el) return
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' })
+    stage.current = -1
+  }, [hash, key])
+
+  useEffect(() => {
+    const keep = () => sessionStorage.setItem(KEPT, String(window.scrollY))
+    window.addEventListener('pagehide', keep)
+    return () => window.removeEventListener('pagehide', keep)
+  }, [])
+
+  const pose = useCallback(
+    (view: View) => {
+      const { width, height, delta } = view
+      const sections = [...(story.current?.children ?? [])] as HTMLElement[]
+      // A barra do navegador do celular muda `height` no meio da rolagem; o arranjo do céu segue a altura fixa (svh).
+      const place = placesFor(width, sections[0]?.firstElementChild?.clientHeight || height)
+      // A forma de uma seção dura até a última tela dela; ali os caracteres viajam para a próxima.
+      let target = 0
+      const tops = sections.map((el) => el.getBoundingClientRect().top)
+      tops.forEach((top, i) => {
+        const next = tops[i + 1] ?? 0
+        if (top <= 1) target = i < FINAL ? i + clamp((height * 1.35 - next) / height) : i
+      })
+      const m = map.current
+      const mapped = reduced || m.goal > 0 || m.at > 0
+      if (mapped) target = Math.round(target)
+      const jump = stage.current < 0 || reduced
+      const ease = (rate: number) => (jump ? 1 : 1 - Math.exp(-delta * rate))
+      const free = ((v: number) => (mapped ? Math.round(v) : v))(smooth(0.05, 0.42, -(tops[WORK] ?? 0) / height))
+      const was = stage.current
+      // Num salto longo (Home, End, rajada) cada forma ainda dura uns quadros, em vez de piscar.
+      const pace = delta * 5
+      let now = jump ? target : was + clamp((target - was) * ease(7), -pace, pace)
+      // Nos projetos o céu tem duas formas (janela e voo). Ele só entra ou sai por uma ponta com a forma dela pronta.
+      if (!jump && was < WORK + 0.02 && now > WORK && loose.current < 0.98) now = WORK
+      if (!jump && was > WORK - 0.02 && now < WORK && loose.current > 0.02) now = WORK
+      if (jump) loose.current = free
+      else if (Math.abs(now - WORK) < 0.02) loose.current = lerp(loose.current, target < WORK ? 0 : target > WORK ? 1 : free, ease(9))
+      else loose.current = now > WORK ? 1 : 0
+      stage.current = now
+      // O mapa só abre com os caracteres assentados numa forma, para nada saltar.
+      const here = Math.round(now)
+      const form = here === WORK && loose.current < 0.5 && !reduced ? WINDOW : SCENES[here]!
+      if (reduced) m.at = m.goal
+      else if (!m.goal || (Math.abs(now - here) < 0.02 && (here !== WORK || Math.abs(loose.current - free) < 0.02))) m.at = clamp(m.at + (m.goal ? delta : -delta) / 0.9)
+      const chart = smooth(0, 1, m.at)
+      setHere(here)
+
+      // Quem sou: os caracteres pousam no retrato, ele vira a foto, e então a janela abre com o terminal.
+      const wide = width > 900
+      const past = -tops[ME]! / height
+      const card = photo.current
+      if (card) {
+        placeOver(place, PORTRAIT, card.getBoundingClientRect(), view)
+        card.style.opacity = String(reduced ? 1 : smooth(0.6, 0.98, now))
+        setRevealed(reduced || past > (wide ? 0.06 : -0.05))
+      }
+      // Projetos: a janela de verdade só aparece quando os caracteres terminam de montá-la.
+      const host = sections[WORK]?.querySelector<HTMLElement>('[data-land]')
+      let pane = 1
+      if (host) {
+        const box = host.firstElementChild!.getBoundingClientRect()
+        host.style.opacity = String(reduced ? 1 : smooth(0.8, 1, now - WORK + 1))
+        placeOver(place, WINDOW, box, view)
+        pane = box.width / box.height
+      }
+      if (intro.current) {
+        const shown = reduced || !wide ? 1 : lerp(drift.current.shown, smooth(0.12, 0.5, past), ease(9))
+        drift.current.shown = shown
+        intro.current.style.opacity = String(shown)
+        intro.current.inert = shown < 0.5
+        if (frame.current) {
+          frame.current.style.opacity = String(shown)
+          frame.current.style.transform = `scale(${0.96 + shown * 0.04})`
+        }
+        if (wide ? shown > 0.6 : intro.current.getBoundingClientRect().top < height * 0.72) setTalking(true)
+      }
+      const dock = seatDock(view)
+      // Sem animação a forma troca de uma vez: os nomes esperam a foto da seção anterior sair de baixo deles.
+      seatLabels(labels.current, view, place, (reduced && tops[AGENTS]! > height * 0.4 ? 0 : clamp(1 - Math.abs(now - AGENTS) * 4)) * clamp(1 - chart * 3))
+
+      if (story.current) story.current.style.opacity = String(1 - clamp(chart * 2))
+      const upright = wide ? TILT : 1.12
+      const tilt = form === SYSTEM ? lerp(TILT, upright, chart) : chart ? upright : TILT
+      if (chart) {
+        const center = [wide ? 0 : -0.05, wide ? 0.09 : 0.08, wide ? 0.98 : Math.min(0.62, (width / height) * 0.76)]
+        for (let i = 0; i < 3; i++) {
+          const at = SYSTEM * 3 + i
+          place[at] = form === SYSTEM ? lerp(place[at]!, center[i]!, chart) : center[i]!
+        }
+      }
+      seatLabels(planetsOnMap.current, view, place, chart * 2 - 1, tilt)
+      const center = seatAt(view, place, SYSTEM)
+      center.side = Math.max(center.side, 50)
+      sit(pilot.current, between(dock, center, chart))
+
+      const t = touch.current
+      const goal = (i: number) => {
+        // O mapa tem menos paradas do que planetas: os que sobram se apagam.
+        if (m.goal && !stops[i]) return -1
+        if (m.goal) return i === t.picked ? 2 : i === t.stop ? 1 : stops[i]?.section === here ? 0.35 : 0
+        return i === t.over ? 1 : i === t.agent ? 0.85 : 0
+      }
+      if (reduced) t.heat.forEach((_, i) => (t.heat[i] = Math.min(1, goal(i))))
+      else spring(t.heat, t.speed, goal, delta)
+
+      // Tudo o que é conversa cai no buraco negro, letra por letra. O que é código fica.
+      let flash = 0
+      const hole = sections[GUARD]?.getBoundingClientRect()
+      const talk = chat.current
+      if (talk && hole && !reduced && hole.top < height && hole.bottom > 0) {
+        const fall = lerp(drift.current.fall, clamp((height * 0.02 - hole.top) / (hole.height - height * 1.4)), ease(12))
+        drift.current.fall = fall
+        const home = talk.getBoundingClientRect()
+        const cx = width * (0.5 + place[HOLE * 3]! / 2) - home.left
+        const cy = height * (0.5 - place[HOLE * 3 + 1]! / 2) - home.top
+        const letters = talk.querySelectorAll<HTMLElement>('i')
+        letters.forEach((el, i) => {
+          const q = smooth(0, 1, clamp((fall - 0.22 - (1 - i / letters.length) * 0.24) / 0.26))
+          if (!q) {
+            el.style.transform = el.style.opacity = ''
+            return
+          }
+          const dx = cx - el.offsetLeft
+          const dy = cy - el.offsetTop
+          const turn = q * q * 2.6
+          const left = 1 - q
+          const x = dx - (dx * Math.cos(turn) - dy * Math.sin(turn)) * left
+          const y = dy - (dx * Math.sin(turn) + dy * Math.cos(turn)) * left
+          el.style.transform = `translate(${x}px, ${y}px) rotate(${turn}rad) scale(${left * (1 - q * 0.4)}, ${left * (1 + q * 1.8)})`
+          el.style.opacity = String(1 - smooth(0.82, 0.98, q))
+        })
+        setDenied(fall > 0.68)
+        if (fall > 0.1) setAnswered(true)
+        // O anel da trava acende na hora em que ela nega.
+        flash = smooth(0.62, 0.69, fall) * (1 - smooth(0.7, 0.9, fall) * 0.7)
+      }
+      const onSystem = Math.max(chart, clamp(1 - Math.abs(now - AGENTS)))
+      // Colado em algo da página (planetas, retrato, janela), o céu não inclina com o mouse.
+      const near = (section: number) => clamp(1 - Math.abs(now - section))
+      const pinned = Math.max(onSystem, near(ME), near(WORK) * (1 - loose.current))
+      const common = { place, travel: travel.current, pane, heat: t.heat, tilt, sway: 1 - pinned, light: 1 + flash * 0.9 }
+      if (chart) return { ...common, from: form, to: SYSTEM, blend: chart }
+      const i = Math.min(FINAL - 1, Math.floor(now + 0.02))
+      const blend = clamp(now - i)
+      if (i === WORK && blend < 0.02 && !reduced) return { ...common, from: WINDOW, to: FLIGHT, blend: loose.current }
+      return { ...common, from: SCENES[i]!, to: i + 1 === WORK && !reduced ? WINDOW : SCENES[i + 1]!, blend }
+    },
+    [reduced],
+  )
+
+  return (
+    <Shell id="viagem" space>
+      <Sky pose={pose} />
+      <nav className="es-map" aria-label={l({ pt: 'Mapa da viagem', en: 'Journey map' })}>
+        <Pilot
+          ref={pilot}
+          open={open}
+          label={open ? l({ pt: 'Fechar o mapa', en: 'Close the map' }) : l({ pt: 'Abrir o mapa', en: 'Open the map' })}
+          onClick={() => setOpen(!open)}
+        >
+          {!open && here !== ME && <span className="es-pilot-tag">{l({ pt: 'mapa', en: 'map' })}</span>}
+        </Pilot>
+        <div className="es-labels">
+          {stops.map((stop, i) => (
+            <button
+              key={stop.section}
+              ref={(el) => {
+                planetsOnMap.current[i] = el
+              }}
+              type="button"
+              aria-current={here === stop.section}
+              onPointerEnter={() => (touch.current.stop = i)}
+              onPointerLeave={() => (touch.current.stop = -1)}
+              onFocus={() => (touch.current.stop = i)}
+              onClick={() => depart(i)}
+            >
+              <span>{l(stop.label)}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      <div className="es-labels">
+        {[...crew, core].map((a, i) => (
+          <button
+            key={a.id}
+            ref={(el) => {
+              labels.current[i] = el
+            }}
+            type="button"
+            aria-pressed={agent === i}
+            aria-label={l(a.role)}
+            onPointerEnter={() => (touch.current.over = i)}
+            onPointerLeave={() => (touch.current.over = -1)}
+            onClick={() => choose(i)}
+          >
+            <span>{l(a.short)}</span>
+          </button>
+        ))}
+      </div>
+      <div ref={story} inert={open}>
+        <section className="es-part es-hero">
+          <div>
+            <h1>
+              <Typed text={l({ pt: 'Código ficou barato.', en: 'Code got cheap.' })} />
+            </h1>
+            <p>
+              <Typed
+                after={250}
+                text={l({
+                  pt: 'Sou Lucas R. Goveia. Esta galáxia é feita de código. Chegue perto: cada estrela é um caractere, e escrever mais um custa quase nada.',
+                  en: "I'm Lucas R. Goveia. This galaxy is made of code. Look closer: every star is a character, and writing one more costs next to nothing.",
+                })}
+              />
+            </p>
+            <Prompt>{l({ pt: 'role, ou toque no robô', en: 'scroll, or tap the robot' })}</Prompt>
+          </div>
+        </section>
+
+        <section className="es-part es-me">
+          <div>
+            <div className="es-app">
+              <div ref={frame} className="es-frame" aria-hidden="true">
+                <div className="es-bar">
+                  <Face />
+                  <Typed text={`lucas@${HOST}`} on={talking} />
+                </div>
+              </div>
+              <div ref={photo} className="es-photo">
+                <Portrait revealed={revealed} sizes="(min-width: 900px) 480px, 92vw" className="size-full rounded-lg" />
+              </div>
+              <div className="es-intro">
+                <h2>
+                  <Typed text={l({ pt: 'Entender, não.', en: "Understanding didn't." })} />
+                </h2>
+                <div ref={intro}>
+                  <div className="es-term">{talking && <Terminal className="h-full" script={SCRIPT} suggestions={SHORTCUTS} />}</div>
+                  <Numbers items={numbers} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="agents" className="es-part es-long">
+          <div>
+            <h2>
+              <Typed text={l({ pt: '10+ agentes em órbita', en: '10+ agents in orbit' })} />
+            </h2>
+            <p>
+              <Typed text={l({ pt: 'Em produção, cada um com uma profissão. Toque num planeta.', en: 'In production, each with a profession. Pick a planet.' })} after={250} />
+            </p>
+            <Win
+              path={crew[agent] ? `~/agents/${chosen.id}` : '~/guardrails'}
+              className="es-agent"
+              aside={
+                <span className="es-turner">
+                  <button type="button" aria-label={l({ pt: 'Agente anterior', en: 'Previous agent' })} onClick={() => choose((Math.min(agent, crew.length) + crew.length - 1) % crew.length)}>
+                    &lt;
+                  </button>
+                  {crew[agent] ? `${agent + 1}/${crew.length}` : '*'}
+                  <button type="button" aria-label={l({ pt: 'Próximo agente', en: 'Next agent' })} onClick={() => choose(crew[agent + 1] ? agent + 1 : 0)}>
+                    &gt;
+                  </button>
+                </span>
+              }
+            >
+              <div key={chosen.id} className="es-agent-body" aria-live="polite">
+                <h3>
+                  <Typed text={l(chosen.role)} />
+                </h3>
+                <p>
+                  <Typed text={`${l(chosen.job)}.`} after={120} />
+                </p>
+                <p className="es-channels">
+                  <Typed text={l(chosen.desk)} after={240} />
+                </p>
+                {chosen.rule && (
+                  <p className="es-guard">
+                    <b>{chosen.rule.kind === 'examples' ? l({ pt: 'na prática', en: 'in practice' }) : chosen.rule.kind === 'handoff' ? l({ pt: 'handoff para humano', en: 'human handoff' }) : l({ pt: 'guardrail no código', en: 'guardrail in code' })}</b>{' '}
+                    <Typed text={l(chosen.rule.text)} after={360} />
+                  </p>
+                )}
+              </div>
+            </Win>
+          </div>
+        </section>
+
+        <section id="sommelier" className="es-part es-fall">
+          <div>
+            <h2>
+              <Typed text={l({ pt: 'O limite não conversa.', en: 'The limit does not chat.' })} />
+            </h2>
+            <Attack ref={chat} seen={attacked} step={denied ? 2 : answered ? 1 : 0} reduced={reduced} />
+            <p className="es-moral">
+              <Typed text={l({ pt: 'O LLM caiu no prompt injection. O guardrail, não.', en: "The LLM fell for the prompt injection. The guardrail didn't." })} on={reduced || denied} after={250} />
+            </p>
+          </div>
+        </section>
+
+        <section id="projects" className="es-part" aria-label={l({ pt: 'Projetos', en: 'Projects' })}>
+          <Flight travel={travel} reduced={reduced} />
+        </section>
+
+        <section id="contact" className="es-part es-end">
+          <div>
+            <h2>
+              <Typed text={l(slogan)} />
+            </h2>
+            <p>
+              <Typed text={l({ pt: 'Vamos conversar?', en: "Let's talk?" })} after={500} />
+            </p>
+            <ContactLinks />
+            <img src="/img/sommelier/assinatura.svg" alt="Sommelier" width={3132} height={956} loading="lazy" />
+          </div>
+        </section>
+      </div>
+    </Shell>
+  )
+}
