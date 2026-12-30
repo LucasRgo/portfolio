@@ -18,11 +18,20 @@
 
 .es-part { position: relative; }
 .es-part > div { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 100svh; padding: 6rem var(--pad); }
-.es-hero { height: 155svh; }
+/* Abertura e "quem sou" dividem o mesmo lugar: a frase fica parada enquanto a galáxia vira o retrato. */
+.es-hero { z-index: 2; height: calc(var(--lead) + 160svh); pointer-events: none; }
+.es-part.es-hero h1 { position: relative; }
+.es-piece { display: inline-block; transform-origin: 0 0; will-change: transform; white-space: nowrap; }
+.es-answer { position: absolute; top: calc(100% + .1em); left: 0; display: grid; justify-items: start; color: #fff; text-shadow: 0 0 10px #060907, 0 0 30px #060907; }
+:lang(en) .es-answer { font-size: .8em; }
+.es-part .es-seat { max-width: none; margin: 0; font-size: min(4.9cqw, 3rem); line-height: 1; font-weight: 800; letter-spacing: -.065em; white-space: nowrap; color: #fff; opacity: 0; }
+.es-seat span { display: inline-block; }
+.es-seat .es-first { color: var(--g); }
+.es-stand { display: contents; }
 .es-long { height: 190svh; }
 /* Sem barra no topo: âncoras e `cd` do terminal param na borda exata da seção. */
 html:has(.v-space) { scroll-padding-top: 0; }
-.es-me { height: 235svh; }
+.es-me { height: calc(var(--lead) + 235svh); margin-top: calc(-160svh - var(--lead)); }
 .es-fall { height: 380svh; }
 .es-hero > div, .es-long > div, .es-fall > div, .es-me > div { position: sticky; top: 0; height: 100svh; }
 .es-part h1, .es-part h2 { font-weight: 800; line-height: 1; letter-spacing: -.065em; text-wrap: balance; }
@@ -57,11 +66,10 @@ html:has(.v-space) { scroll-padding-top: 0; }
 .es-photo, .es-intro { position: relative; }
 .es-intro { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 1.4rem; min-height: 0; }
 .es-intro > div { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 1.4rem; min-height: 0; }
-.es-part .es-intro h2 { max-width: none; font-size: clamp(2rem, 3.6vw, 4rem); }
 .es-hero p:not(.es-prompt) { max-width: 27rem; }
 .es-fall h2 { max-width: 15ch; }
 .es-photo { grid-column: 2; grid-row: 1; height: 100%; will-change: transform; aspect-ratio: 4 / 5; }
-.es-intro { grid-column: 1; grid-row: 1; }
+.es-intro { grid-column: 1; grid-row: 1; container-type: inline-size; }
 .es-photo figure { border-color: #2bff4a59; box-shadow: 0 0 60px #2bff4a26; }
 .es-term { min-height: 0; }
 .es-term { --banner: 40px; }
@@ -100,14 +108,24 @@ html:has(.v-space) { scroll-padding-top: 0; }
 
 /* A conversa com o agente sob ataque. */
 .es-chat { width: min(40rem, 100%); margin-top: 2rem; border: 1px solid #2bff4a8c; border-radius: .9rem; background: #0a0f0ce6; box-shadow: 0 0 70px #2bff4a24; }
-.es-chat-bar { display: flex; align-items: center; gap: .75rem; padding: .8rem 1.2rem; border-bottom: 1px solid #2bff4a40; color: #fff; font-size: 1.1rem; }
-.es-chat-bar svg { width: 1.9rem; color: var(--g); }
-.es-chat-bar span { padding: .1rem .5rem .16rem; border-radius: .3rem; background: var(--g); color: #07100a; font-size: .9rem; font-weight: 800; }
-.es-turns { position: relative; display: grid; gap: 1.1rem; padding: 1.2rem 1.2rem 1.5rem; }
-.es-part .es-turn { max-width: none; margin: 0; font-size: clamp(1.2rem, 1.75vw, 1.75rem); line-height: 1.28; font-weight: 600; letter-spacing: -.035em; }
-.es-turn > b { display: block; margin-bottom: .25rem; font-size: .95rem; font-weight: 500; letter-spacing: 0; color: #a5bbaa; }
-.es-turn.es-client { color: #ff8fa3; }
-.es-turn.es-bot { color: var(--g); }
+.es-chat-bar { display: flex; align-items: center; gap: .8rem; padding: .7rem 1.1rem; border-radius: .85rem .85rem 0 0; background: #202c33; color: #fff; font-size: 1.1rem; line-height: 1.25; }
+.es-chat-face { display: grid; place-items: center; flex: none; width: 2.7rem; aspect-ratio: 1; border-radius: 50%; background: #060907; color: var(--g); }
+.es-chat-face svg { width: 1.7rem; }
+.es-chat-bar small { display: block; font-size: .85rem; color: #9fb3ab; }
+.es-tag { padding: .06rem .42rem .12rem; border-radius: .3rem; background: var(--g); color: #07100a; font-size: .8rem; font-weight: 800; }
+.es-wa { display: flex; align-items: center; gap: .4rem; margin-left: auto; color: #25d366; font-size: .95rem; font-weight: 700; }
+.es-wa svg { width: 1.5rem; }
+/* Balões do WhatsApp: quem escreve fica à direita, o agente à esquerda. */
+.es-turns { position: relative; display: grid; gap: .7rem; padding: 1rem 1.1rem 1.2rem; border-radius: 0 0 .85rem .85rem; background: #0b141a; }
+.es-part .es-turn { width: fit-content; max-width: 88%; margin: 0; padding: .55rem .85rem .5rem; border-radius: .8rem; font-size: clamp(1.1rem, 1.5vw, 1.5rem); line-height: 1.28; font-weight: 600; letter-spacing: -.035em; color: #fff; text-shadow: none; }
+.es-turn > b { display: block; margin-bottom: .2rem; font-size: .88rem; font-weight: 600; letter-spacing: 0; }
+.es-turn > small { display: block; margin-top: .1rem; font-size: .75rem; font-weight: 500; letter-spacing: 0; text-align: right; color: #b5c7c0; }
+.es-turn em { font-style: normal; letter-spacing: -.35em; margin-right: .35em; color: #53bdeb; }
+.es-part .es-client { justify-self: end; border-top-right-radius: 0; background: #005c4b; }
+.es-client > b { color: #ffb3c0; }
+.es-part .es-bot { border-top-left-radius: 0; background: #202c33; transition: opacity .2s; }
+.es-bot > b { color: var(--g); }
+.es-chat[data-step='0'] .es-bot { opacity: 0; }
 .es-word { white-space: nowrap; }
 /* A conversa também se digita, letra por letra; depois o buraco negro as puxa. */
 @media (prefers-reduced-motion: no-preference) {
@@ -116,10 +134,6 @@ html:has(.v-space) { scroll-padding-top: 0; }
 }
 @keyframes es-type { from { opacity: 0; } }
 .es-turn i { position: relative; z-index: 5; display: inline-block; font-style: normal; will-change: transform; }
-.es-turn.es-bot > span { transition: opacity .25s; }
-.es-chat[data-step='0'] .es-bot > span { opacity: 0; }
-.es-chat[data-step='0'] .es-bot::after { content: '...'; position: absolute; left: 1.2rem; bottom: 1.5rem; animation: es-think 1s steps(4) infinite; clip-path: inset(0 100% 0 0); }
-@keyframes es-think { to { clip-path: inset(0 -34% 0 0); } }
 .es-part .es-denied { position: absolute; z-index: 6; inset: -1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; max-width: none; margin: 0; border-radius: 0 0 .85rem .85rem; background: var(--g); color: #07100a; text-align: center; text-shadow: none; visibility: hidden; opacity: 0; }
 .es-denied strong { font-size: clamp(4rem, 8.4vw, 8.4rem); line-height: .9; font-weight: 800; letter-spacing: -.07em; }
 .es-denied span { font-size: clamp(.92rem, 1.15vw, 1.15rem); font-weight: 700; }
@@ -139,7 +153,12 @@ html:has(.v-space) { scroll-padding-top: 0; }
 @keyframes es-shake { 20% { translate: -7px 3px; } 45% { translate: 6px -3px; } 70% { translate: -3px 2px; } }
 @keyframes es-swap { from { opacity: 0; translate: -18px 0; } }
 
-@media (prefers-reduced-motion: reduce) { .es-hero, .es-long, .es-fall, .es-me { height: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .es-hero, .es-long, .es-fall, .es-me { height: auto; }
+  .es-me { margin-top: 0; }
+  .es-answer { position: static; margin-top: .1em; }
+  .es-part .es-seat { opacity: 1; }
+}
 
 .es-avatar { display: grid; place-items: center; flex: none; width: 4.6rem; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #12301a; box-shadow: 0 0 0 2px var(--g); color: var(--g); font-size: 1.5rem; font-weight: 800; letter-spacing: -.04em; }
 .es-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -180,21 +199,25 @@ html:has(.v-space) { scroll-padding-top: 0; }
 @media (max-width: 900px), (max-aspect-ratio: 9/10) {
   .es-hero > div, .es-long > div, .es-fall > div { justify-content: flex-end; padding-bottom: 6rem; }
   .es-part h2 { font-size: 9.4vw; }
-  .es-part h1 { font-size: 12.4vw; max-width: none; }
+  .es-part h1 { font-size: min(12.4vw, 13svh); max-width: none; text-shadow: 0 0 10px #060907, 0 0 4px #060907, 0 0 34px #060907; }
   .es-hero p { padding-right: 1rem; }
   .es-part p { margin-top: .8rem; line-height: 1.5; }
   .es-part .es-prompt { margin-top: 1.2rem; font-size: .8rem; }
-  .es-me { height: auto; }
+  .es-hero { height: calc(var(--lead) + 100svh); }
+  .es-me { height: auto; margin-top: calc(-100svh - var(--lead)); }
+  .es-answer { display: block; width: calc(100vw - 2 * var(--pad)); }
+  .es-part .es-seat { display: none; }
   .es-me > div { display: block; position: static; height: auto; padding-block: 0 30svh; }
   .es-app { display: block; padding: 0; }
-  .es-frame { top: 100svh; }
-  /* O retrato ocupa a primeira tela sozinho. */
-  .es-photo { --w: min(100vw - 2 * var(--pad), 34rem); width: var(--w); height: auto; margin: 0 auto; padding-block: 0; translate: 0 calc((100svh - var(--w) * 1.25) / 2); margin-bottom: calc(100svh - var(--w) * 1.25); }
+  .es-frame { top: calc(var(--lead) + var(--fold)); }
+  /* O retrato fica parado embaixo da frase até o redemoinho terminar. */
+  .es-app { --top: calc(5.4rem + 4.1 * min(12.4vw, 13svh)); --w: max(8rem, min(100vw - 2 * var(--pad), 34rem, (100svh - var(--top) - 2.5rem) * .8)); --fold: max(100svh, var(--top) + var(--w) * 1.25 + 1rem); }
+  .es-stand { display: block; height: calc(var(--lead) + var(--top) + var(--w) * 1.25); margin-bottom: calc(var(--fold) - var(--w) * 1.25 - var(--top)); }
+  .es-photo { position: sticky; top: var(--top); width: var(--w); height: auto; margin: 0 auto; }
     .es-term .terminal-glow { font-size: min(1rem, 3.7vw); }
   .es-term .terminal-entry:first-child > div:nth-child(n + 3) { font-size: 1rem; }
   .es-intro > div { grid-template-rows: none; }
   .es-intro { width: 100%; grid-template-rows: none; padding: 4.2rem 1rem 1.4rem; }
-  .es-part .es-intro h2 { font-size: 7vw; }
   .es-term { width: 100%; }
   /* O lugar da resposta já existe antes de ela ser digitada: a página não cresce no meio da rolagem. */
   .es-me .es-term { min-height: 21.5rem; }
@@ -212,10 +235,8 @@ html:has(.v-space) { scroll-padding-top: 0; }
   .es-long h2, .es-fall h2 { max-width: none; }
   .es-long h2 { font-size: 7.6vw; }
   .es-chat { margin-top: 1rem; }
-  .es-chat-bar { padding: .6rem .9rem; font-size: 1rem; }
+  .es-chat-bar { padding: .5rem .8rem; font-size: 1rem; }
   .es-turns { gap: .8rem; padding: .9rem .9rem 1.1rem; }
-  .es-chat[data-step='0'] .es-bot::after { left: .9rem; bottom: 1.1rem; }
-  .es-turn > b { margin-bottom: .1rem; font-size: .85rem; }
   .es-part .es-moral { margin-top: .9rem; padding-right: 4rem; font-size: 1.05rem; }
   .es-pilot-tag { display: none; }
   .es-cabin { grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; padding: 1.2rem var(--pad) 5.6rem; }
@@ -230,14 +251,25 @@ html:has(.v-space) { scroll-padding-top: 0; }
 /* No celular o rodapé é do robô: as conquistas aparecem em cima. */
 @media (max-width: 900px) { body:has(.v-space) .fx-toasts { top: 1rem; bottom: auto; } }
 @media (max-width: 600px) { .es-me .es-term { min-height: 25.5rem; } }
+@media (max-width: 600px) {
+  .es-chat-bar { gap: .6rem; }
+  .es-chat-bar .es-tag { display: none; }
+  .es-chat-face { width: 2.3rem; }
+  .es-turn > b { white-space: nowrap; font-size: .8rem; }
+  .es-part .es-turn { max-width: 94%; }
+}
 @media (max-width: 900px) and (max-height: 760px) {
+  .es-turns { padding: .7rem .8rem .8rem; }
+  .es-part .es-turn { padding: .4rem .7rem .35rem; }
+  .es-turn > b { margin-bottom: 0; }
+  .es-turn > small { margin-top: -.15rem; }
   .es-long > div, .es-fall > div { padding-bottom: 4.8rem; }
   .es-agent-body { min-height: 13.2rem; padding-block: .7rem; }
   #agents h2 + p { font-size: .88rem; line-height: 1.4; }
   .es-part .es-agent p { line-height: 1.35; }
   .es-fall h2 { font-size: 7.4vw; }
   .es-turns { gap: .5rem; }
-  .es-part .es-turn { font-size: 1.08rem; }
+  .es-part .es-turn { font-size: 1rem; }
   .es-part .es-moral { margin-top: .6rem; font-size: .95rem; }
   .es-project { gap: .7rem; padding: .8rem; }
   .v-space .es-project p { margin-top: .4rem; font-size: .88rem; line-height: 1.4; }
@@ -317,4 +349,12 @@ html:has(.v-space) { scroll-padding-top: 0; }
   .ca-main { padding: 1rem; gap: 1.4rem; }
   .ca-chart { padding: .8rem; }
   .ca-facts, .ca-high { padding: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 900px), (prefers-reduced-motion: reduce) and (max-aspect-ratio: 9/10) {
+  .es-hero { height: auto; }
+  .es-me { margin-top: 0; }
+  .es-stand { height: auto; margin: 0; padding-top: 4.4rem; }
+  .es-photo { position: relative; top: 0; }
+  .es-frame { top: calc(4.4rem + var(--w) * 1.25 + 1rem); }
 }

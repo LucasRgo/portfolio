@@ -1,8 +1,14 @@
+import { PHOTO_POSITION } from '@/components/brand/photo'
+import { photoAscii } from '@/content/ascii'
+import { profile } from '@/content/profile'
+
 /** Sete formas para os mesmos caracteres. Cada uma: 4 floats (x, y, z, tamanho) e 4 bytes de cor por ponto. */
 export const FORMS = 7
 export const [GALAXY, PORTRAIT, SYSTEM, HOLE, FLIGHT, END, WINDOW] = [0, 1, 2, 3, 4, 5, 6] as const
 
 type Rgb = [number, number, number]
+/** A escala de scripts/ascii.mjs, do vazio ao denso. */
+const RAMP = ' .`:-=+*cox%#&@'
 
 function random(seed: number) {
   let a = seed
@@ -81,7 +87,7 @@ export function build(form: number, count: number) {
   // Toda forma guarda um pouco de céu, para nunca flutuar no vazio.
   if (form !== FLIGHT) {
     for (let k = count * 0.06; k > 0; k--) {
-      put((r() - 0.5) * 11, (r() - 0.5) * 7, -r() * 4 + 0.6, 0.6 + r() ** 14 * 2.6, r() < 0.5 ? PALE : GREEN, 0.75 * (0.25 + r() ** 4))
+      put((r() - 0.5) * 11, (r() - 0.5) * 7, -r() * 4 + 0.6, 0.6 + r() ** 14 * 2.6, r() < 0.5 ? PALE : GREEN, 0.75 * (0.25 + r() ** 4), form === PORTRAIT ? 1 : 0)
     }
   }
 
@@ -107,11 +113,28 @@ export function build(form: number, count: number) {
   }
 
   if (form === PORTRAIT) {
-    // Os caracteres só pousam na grade do retrato; quem desenha o rosto é o ASCII da página.
+    // O retrato em ASCII da página, célula por célula, no mesmo recorte da foto (caixa de 2.4 por 3).
+    const cols = Math.max(...photoAscii.map((line) => line.length))
+    const rows = photoAscii.length
+    const { width, height } = profile.photo
+    const fit = Math.max(2.4 / width, 3 / height)
+    const [w, h] = [width * fit, height * fit]
+    const left = -1.2 + (2.4 - w) * PHOTO_POSITION[0]
+    const top = 1.5 - (3 - h) * PHOTO_POSITION[1]
+    const cells: Array<[number, number, number]> = []
+    photoAscii.forEach((line, row) =>
+      [...line].forEach((ch, col) => {
+        const x = left + ((col + 0.5) / cols) * w
+        const y = top - ((row + 0.5) / rows) * h
+        const ink = Math.max(0, RAMP.indexOf(ch)) / (RAMP.length - 1)
+        if (ink && Math.abs(x) < 1.2 && Math.abs(y) < 1.5) cells.push([x, y, ink])
+      }),
+    )
+    // Uma letra por célula desenha o rosto (marca 2, tamanho da célula); o resto é o brilho por baixo dela.
+    for (const [x, y, ink] of cells) put(x, y, 0, h / rows, mix(GREEN, PALE, ink ** 2), 0.12 + ink ** 1.6 * 1.1, 2)
     while (i < count) {
-      const x = Math.round((r() - 0.5) * 78) / 78
-      const y = Math.round((r() - 0.5) * 62) / 62
-      put(x * 2.4, y * 3, bell() * 0.02, 0.9, mix(GREEN, PALE, r() * 0.4), 0.1 + r() * 0.2)
+      const [x, y, ink] = cells[Math.floor(r() * cells.length)]!
+      put(x + ((r() - 0.5) * w) / cols, y + ((r() - 0.5) * h) / rows, 0, 0.8, GREEN, ink ** 2 * 0.09)
     }
   }
 

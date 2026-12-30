@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { photoAscii } from '@/content/ascii'
 import { profile } from '@/content/profile'
+import { PHOTO_POSITION } from './photo'
 
-/** Mesmo enquadramento do `object-position` da foto, em frações (x, y). */
-export const PHOTO_POSITION = [0.5, 0.18] as const
 export const photoPositionCss = `${PHOTO_POSITION[0] * 100}% ${PHOTO_POSITION[1] * 100}%`
 
 /**

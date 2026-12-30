@@ -1,5 +1,5 @@
 import { useInView } from 'framer-motion'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Portrait } from '@/components/brand/Portrait'
 import { HOST } from '@/components/terminal/commands'
@@ -37,6 +37,13 @@ const stops: Array<{ section: number; label: L10n }> = [
   { section: 4, label: { pt: 'projetos', en: 'projects' } },
   { section: 5, label: { pt: 'contato', en: 'contact' } },
   { section: 0, label: { pt: 'início', en: 'start' } },
+]
+/** Telas de rolagem em que a primeira seção fica parada: a galáxia vira o retrato e a frase se completa. */
+const LEAD = 2.1
+/** As duas metades do slogan. Cada palavra é uma peça, porque elas voam para o topo da janela. */
+const HALVES: L10n[] = [
+  { pt: 'Código ficou barato.', en: 'Code got cheap.' },
+  { pt: 'Entender, não.', en: "Understanding didn't." },
 ]
 const SCRIPT = ['whoami'] as const
 const SHORTCUTS = ['cat mission.txt', 'agents', 'ls projects', 'help'] as const
@@ -79,6 +86,9 @@ export default function Viagem() {
   const drift = useRef({ shown: 0, fall: 0 })
   const frame = useRef<HTMLDivElement>(null)
   const intro = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const seat = useRef<HTMLParagraphElement>(null)
+  const [answer, setAnswer] = useState(false)
   const [agent, setAgent] = useState(0)
   const chosen = crew[agent] ?? core
   const [denied, setDenied] = useState(false)
@@ -118,7 +128,7 @@ export default function Viagem() {
   const land = (section: number) => {
     const el = story.current?.children[section]
     // Quem escolhe "quem sou" no mapa já chega com o terminal aberto.
-    const ahead = section === ME && !reduced && window.innerWidth > 900 ? window.innerHeight * 0.7 : 0
+    const ahead = section === ME && !reduced ? window.innerHeight * (LEAD + (window.innerWidth > 900 ? 0.7 : 0)) : 0
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ahead, behavior: 'instant' })
     stage.current = -1
     touch.current.picked = -1
@@ -163,14 +173,18 @@ export default function Viagem() {
       const { width, height, delta } = view
       const sections = [...(story.current?.children ?? [])] as HTMLElement[]
       // A barra do navegador do celular muda `height` no meio da rolagem; o arranjo do céu segue a altura fixa (svh).
-      const place = placesFor(width, sections[0]?.firstElementChild?.clientHeight || height)
+      const still = sections[0]?.firstElementChild?.clientHeight || height
+      const place = placesFor(width, still)
       // A forma de uma seção dura até a última tela dela; ali os caracteres viajam para a próxima.
       let target = 0
       const tops = sections.map((el) => el.getBoundingClientRect().top)
+      // As duas primeiras seções ocupam o mesmo lugar; "quem sou" só começa depois do redemoinho.
+      if (!reduced) tops[ME] = tops[0]! + LEAD * still
       tops.forEach((top, i) => {
         const next = tops[i + 1] ?? 0
         if (top <= 1) target = i < FINAL ? i + clamp((height * 1.35 - next) / height) : i
       })
+      if (target < 1 && !reduced) target = clamp((-tops[0]! / still - 0.08) / (LEAD - 0.45))
       const m = map.current
       const mapped = reduced || m.goal > 0 || m.at > 0
       if (mapped) target = Math.round(target)
@@ -179,7 +193,9 @@ export default function Viagem() {
       const free = ((v: number) => (mapped ? Math.round(v) : v))(smooth(0.05, 0.42, -(tops[WORK] ?? 0) / height))
       const was = stage.current
       // Num salto longo (Home, End, rajada) cada forma ainda dura uns quadros, em vez de piscar.
-      const pace = delta * 5
+      // O redemoinho tem um tempo mínimo: uma rolada só não pode engolir a melhor transição da página.
+      const whirl = was < 1 && target <= 1.2
+      const pace = delta * (whirl ? 0.42 : 5)
       let now = jump ? target : was + clamp((target - was) * ease(7), -pace, pace)
       // Nos projetos o céu tem duas formas (janela e voo). Ele só entra ou sai por uma ponta com a forma dela pronta.
       if (!jump && was < WORK + 0.02 && now > WORK && loose.current < 0.98) now = WORK
@@ -202,8 +218,8 @@ export default function Viagem() {
       const card = photo.current
       if (card) {
         placeOver(place, PORTRAIT, card.getBoundingClientRect(), view)
-        card.style.opacity = String(reduced ? 1 : smooth(0.6, 0.98, now))
-        setRevealed(reduced || past > (wide ? 0.06 : -0.05))
+        card.style.opacity = String(reduced ? 1 : smooth(0.985, 1, now))
+        setRevealed(reduced || (now > 0.995 && past > (wide ? 0.02 : -0.16)))
       }
       // Projetos: a janela de verdade só aparece quando os caracteres terminam de montá-la.
       const host = sections[WORK]?.querySelector<HTMLElement>('[data-land]')
@@ -215,15 +231,46 @@ export default function Viagem() {
         pane = box.width / box.height
       }
       if (intro.current) {
-        const shown = reduced || !wide ? 1 : lerp(drift.current.shown, smooth(0.12, 0.5, past), ease(9))
+        const shown = reduced || !wide ? 1 : lerp(drift.current.shown, smooth(0.12, 0.5, past) * smooth(0.95, 1, now), ease(9))
         drift.current.shown = shown
-        intro.current.style.opacity = String(shown)
+        intro.current.style.opacity = String(wide ? smooth(0.65, 1, shown) : 1)
         intro.current.inert = shown < 0.5
         if (frame.current) {
           frame.current.style.opacity = String(shown)
           frame.current.style.transform = `scale(${0.96 + shown * 0.04})`
         }
         if (wide ? shown > 0.6 : intro.current.getBoundingClientRect().top < height * 0.72) setTalking(true)
+      }
+      // A frase: a segunda metade se escreve quando o rosto aparece, e as duas voam juntas para dentro da janela.
+      const h1 = title.current
+      if (h1 && !reduced) {
+        const inner = h1.parentElement!
+        const fly = wide ? smooth(0, 0.98, drift.current.shown) : 0
+        if (now > 0.66) setAnswer(true)
+        const lines = [...inner.children] as HTMLElement[]
+        lines.slice(1).forEach((el) => (el.style.opacity = String(1 - smooth(0.04, 0.2, now))))
+        ;(h1.lastElementChild as HTMLElement).style.opacity = String(smooth(0.56, 0.68, now))
+        inner.style.visibility = fly === 1 ? 'hidden' : 'visible'
+        const base = inner.getBoundingClientRect()
+        // No celular a frase sobe para o topo, e o retrato se forma embaixo dela.
+        const drop = wide ? 0 : 70 - h1.offsetTop
+        h1.style.transform = drop ? `translateY(${drop * smooth(0.18, 0.6, now)}px)` : ''
+        const goals = seat.current?.querySelectorAll<HTMLElement>('span')
+        if (seat.current) seat.current.style.opacity = fly === 1 ? '1' : '0'
+        h1.querySelectorAll<HTMLElement>('.es-piece').forEach((el, i) => {
+          const to = goals?.[i]?.getBoundingClientRect()
+          if (!fly || !to) {
+            el.style.transform = ''
+            return
+          }
+          let [x, y] = [base.left, base.top]
+          for (let up: HTMLElement | null = el; up && up !== inner; up = up.offsetParent as HTMLElement | null) {
+            x += up.offsetLeft
+            y += up.offsetTop
+          }
+          // Primeiro para o lado, depois para cima: assim uma palavra não passa por cima da outra.
+          el.style.transform = `translate(${(to.left - x) * (1 - (1 - fly) ** 2)}px, ${(to.top - y) * fly ** 2}px) scale(${lerp(1, to.width / el.offsetWidth, fly)})`
+        })
       }
       const dock = seatDock(view)
       // Sem animação a forma troca de uma vez: os nomes esperam a foto da seção anterior sair de baixo deles.
@@ -348,11 +395,22 @@ export default function Viagem() {
           </button>
         ))}
       </div>
-      <div ref={story} inert={open}>
+      <div ref={story} inert={open} style={{ '--lead': `${LEAD * 100}svh` } as CSSProperties}>
         <section className="es-part es-hero">
           <div>
-            <h1>
-              <Typed text={l({ pt: 'Código ficou barato.', en: 'Code got cheap.' })} />
+            <h1 ref={title}>
+              {HALVES.map((half, k) => (
+                <span key={k} className={k ? 'es-answer' : undefined}>
+                  {l(half).split(' ').map((word, i) => (
+                    <Fragment key={word}>
+                      {i > 0 && ' '}
+                      <span className="es-piece">
+                        <Typed text={word} on={!k || answer} after={i * 190} />
+                      </span>
+                    </Fragment>
+                  ))}{' '}
+                </span>
+              ))}
             </h1>
             <p>
               <Typed
@@ -376,13 +434,22 @@ export default function Viagem() {
                   <Typed text={`lucas@${HOST}`} on={talking} />
                 </div>
               </div>
-              <div ref={photo} className="es-photo">
-                <Portrait revealed={revealed} sizes="(min-width: 900px) 480px, 92vw" className="size-full rounded-lg" />
+              <div className="es-stand">
+                <div ref={photo} className="es-photo">
+                  <Portrait revealed={revealed} sizes="(min-width: 900px) 480px, 92vw" className="size-full rounded-lg" />
+                </div>
               </div>
               <div className="es-intro">
-                <h2>
-                  <Typed text={l({ pt: 'Entender, não.', en: "Understanding didn't." })} />
-                </h2>
+                {/* Onde a frase da abertura pousa. O leitor de tela já a leu no título. */}
+                <p ref={seat} className="es-seat" aria-hidden="true">
+                  {HALVES.map((half, k) =>
+                    l(half).split(' ').map((word) => (
+                      <Fragment key={k + word}>
+                        <span className={k ? undefined : 'es-first'}>{word}</span>{' '}
+                      </Fragment>
+                    )),
+                  )}
+                </p>
                 <div ref={intro}>
                   <div className="es-term">{talking && <Terminal className="h-full" script={SCRIPT} suggestions={SHORTCUTS} />}</div>
                   <Numbers items={numbers} />
@@ -439,7 +506,7 @@ export default function Viagem() {
         <section id="sommelier" className="es-part es-fall">
           <div>
             <h2>
-              <Typed text={l({ pt: 'O limite não conversa.', en: 'The limit does not chat.' })} />
+              <Typed text={l({ pt: 'Tente enganar meu agente.', en: 'Try to trick my agent.' })} />
             </h2>
             <Attack ref={chat} seen={attacked} step={denied ? 2 : answered ? 1 : 0} reduced={reduced} />
             <p className="es-moral">
