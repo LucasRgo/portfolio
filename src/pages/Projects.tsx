@@ -49,15 +49,17 @@ function Case({ project, whole, ready, land, alone }: { project: Project; whole:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView, land, project.slug])
 
+  // Sozinho na página, o nome é o h1 e o nível seguinte é h2.
+  const Sub = alone ? 'h2' : 'h3'
   const name = l(project.name)
   const review = testimonials.find((x) => x.slug === project.slug)
   const role = (
 <Win path={`~/projects/${project.slug}/${l({ pt: 'papel', en: 'role' })}`}>
           <div className="ca-main">
             <div>
-              <h3>
+              <Sub className="ca-h">
                 <Typed text={t.project.role} />
-              </h3>
+              </Sub>
               <p className="ca-role">
                 <Typed text={l(project.role)} after={150} />
               </p>
@@ -109,9 +111,9 @@ function Case({ project, whole, ready, land, alone }: { project: Project; whole:
               <div className="ca-review">
                 <Avatar of={review} />
                 <div>
-                  <h3>
+                  <Sub className="ca-h">
                     <Typed text={review.author} />
-                  </h3>
+                  </Sub>
                   <p className="ca-stars" role="img" aria-label={`${review.rating}/5`}>
                     {'★'.repeat(review.rating)}
                   </p>
@@ -176,9 +178,9 @@ function Case({ project, whole, ready, land, alone }: { project: Project; whole:
             <section className="ca-real" data-side={sideOf(project) === 'left' ? 'right' : 'left'} aria-labelledby={`${project.slug}-real`}>
               <div className="ca-stack">
                 <div>
-                  <h3 id={`${project.slug}-real`}>
+                  <Sub className="ca-h" id={`${project.slug}-real`}>
                     <Typed text={l({ pt: 'O sistema de verdade', en: 'The real system' })} />
-                  </h3>
+                  </Sub>
                   <p>
                     <Typed text={'alt' in project.media ? l(project.media.alt) : name} after={150} />
                   </p>

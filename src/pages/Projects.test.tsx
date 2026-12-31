@@ -34,7 +34,7 @@ describe('página dos projetos', () => {
 
   it('a página Sobre diz o que eu faço e leva aos projetos', () => {
     renderApp('/about', 'pt')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engenheiro de IA')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Lucas R. Goveia, engenheiro de IA')
     expect(screen.getByText(/engenheiro de inteligência artificial/)).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'OiThaísa' })[0]).toHaveAttribute('href', '/projects/oithaisa')
   })

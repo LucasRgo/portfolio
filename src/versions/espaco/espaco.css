@@ -462,8 +462,8 @@ html:has(.v-space) { scroll-padding-top: 0; }
 .ca-case .ca-show[data-photo] { opacity: 1; }
 .ca-wait { aspect-ratio: 16 / 11; }
 .ca-hold { height: 160svh; }
-.ca h3 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.045em; color: var(--g); }
-.ca-main h3 { margin-bottom: .6rem; }
+.ca .ca-h { font-size: 1.35rem; font-weight: 800; letter-spacing: -.045em; color: var(--g); }
+.ca-main .ca-h { margin-bottom: .6rem; }
 .ca-open { position: relative; z-index: 1; }
 /* O fim: a janela vazia de quem lê, do mesmo tamanho das outras, com o cursor na primeira linha. */
 .ca-yours .es-talk { margin-top: 0; }
@@ -486,8 +486,8 @@ html:has(.v-space) { scroll-padding-top: 0; }
 .ca-real[data-side='right'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
 .ca-real[data-side='left'] > .es-win { order: -1; }
 .ca-real > .es-win > :last-child { border: 0; border-radius: 0; }
-.ca .ca-real h3[id] { font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.05; }
-.ca-real h3[id] + p { margin-top: .8rem; line-height: 1.55; }
+.ca .ca-real .ca-h[id] { font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.05; }
+.ca-real .ca-h[id] + p { margin-top: .8rem; line-height: 1.55; }
 @media (max-width: 900px), (max-aspect-ratio: 9/10) {
   .es-back { inset: auto 14px 14px auto; width: 62px; }
   .ca-open { max-width: none; justify-content: flex-end; padding: 46svh var(--pad) 6rem; }

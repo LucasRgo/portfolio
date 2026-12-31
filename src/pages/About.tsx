@@ -51,7 +51,7 @@ export function About() {
             <ul className="ca-facts">
               {about.services.map((s) => (
                 <li key={s.title.en}>
-                  <h3>{l(s.title)}</h3>
+                  <h3 className="ca-h">{l(s.title)}</h3>
                   <p>{l(s.body)}</p>
                   <p className="ca-where">
                     {l({ pt: 'projetos:', en: 'projects:' })}{' '}

@@ -12,10 +12,10 @@ interface Service {
  * currículo ou certificado que comprove.
  */
 export const about = {
-  title: { pt: 'Engenheiro de IA, do agente ao deploy.', en: 'AI engineer, from agent to deploy.' } satisfies L10n,
+  title: { pt: 'Lucas R. Goveia, engenheiro de IA.', en: 'Lucas R. Goveia, AI engineer.' } satisfies L10n,
   lead: {
-    pt: 'Sou Lucas R. Goveia, engenheiro de IA e desenvolvedor backend em Goiânia, com trabalho remoto. Crio agentes de IA que atendem por WhatsApp, voz e telefone, e o sistema em volta deles: backend em Go e Python, dados e infraestrutura.',
-    en: 'I am Lucas R. Goveia, an AI engineer and backend developer in Goiânia, Brazil, working remotely. I build AI agents that answer on WhatsApp, voice and phone, and the system around them: Go and Python backends, data and infrastructure.',
+    pt: 'Sou Lucas Goveia, engenheiro de IA e desenvolvedor backend em Goiânia, com trabalho remoto. Crio agentes de IA que atendem por WhatsApp, voz e telefone, e o sistema em volta deles: backend em Go e Python, dados e infraestrutura.',
+    en: 'I am Lucas Goveia, an AI engineer and backend developer in Goiânia, Brazil, working remotely. I build AI agents that answer on WhatsApp, voice and phone, and the system around them: Go and Python backends, data and infrastructure.',
   } satisfies L10n,
   names: {
     title: { pt: 'O cargo muda de nome, o trabalho é este', en: 'The job title changes, the work is this' } satisfies L10n,
