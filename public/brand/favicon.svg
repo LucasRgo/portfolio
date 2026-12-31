@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- PLACEHOLDER: favicon derivado do rosto de terminal. -->
-  <rect width="64" height="64" rx="14" fill="#0b0f0d"/>
-  <rect x="7" y="12" width="50" height="40" rx="10" stroke="#4ade80" stroke-width="4"/>
-  <path d="M18 25l7 6-7 6" stroke="#4ade80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="43" cy="31" r="4.5" fill="#4ade80"/>
-  <path d="M27 43h10" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- logo-contorno-verde.svg, a logo oficial, sobre o fundo do site; a folga evita o corte no círculo do Google. -->
+  <rect width="100" height="100" rx="22" fill="#0b0f0d"/>
+  <g transform="translate(6 6) scale(0.88)"><g transform="translate(0 0) scale(1.0)"><rect x="10.5" y="10.5" width="79" height="79" rx="23" fill="none" stroke="#2BFF4A" stroke-width="9"/><path d="M31.5 35L40 43.5L31.5 52" fill="none" stroke="#2BFF4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="63" cy="43.5" r="7.5" fill="#2BFF4A"/><rect x="37" y="60.5" width="26" height="8.5" fill="#2BFF4A"/></g></g>
 </svg>
