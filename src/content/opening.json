@@ -4,8 +4,8 @@
     { "pt": "Entender, não.", "en": "Understanding didn't." }
   ],
   "lead": {
-    "pt": "Sou Lucas R. Goveia. Esta galáxia é feita de código. Chegue perto: cada estrela é um caractere, e escrever mais um custa quase nada.",
-    "en": "I'm Lucas R. Goveia. This galaxy is made of code. Look closer: every star is a character, and writing one more costs next to nothing."
+    "pt": "Sou Lucas R. Goveia, engenheiro de IA. Esta galáxia é feita de código. Chegue perto: cada estrela é um caractere, e escrever mais um custa quase nada.",
+    "en": "I'm Lucas R. Goveia, an AI engineer. This galaxy is made of code. Look closer: every star is a character, and writing one more costs next to nothing."
   },
   "prompt": { "pt": "role, ou toque no robô", "en": "scroll, or tap the robot" }
 }

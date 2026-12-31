@@ -39,7 +39,7 @@ describe('página principal', () => {
     const links = screen.getAllByRole('link')
     expect(links.length).toBeGreaterThan(5)
     for (const link of links) {
-      const inside = link.getAttribute('href')!.startsWith('/projects#')
+      const inside = /^\/(projects#|about$)/.test(link.getAttribute('href')!)
       expect(link.getAttribute('target'), link.textContent ?? '').toBe(inside ? null : '_blank')
     }
   })

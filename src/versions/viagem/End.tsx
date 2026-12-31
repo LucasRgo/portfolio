@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { FileDown, Github, Linkedin, Mail, Youtube } from '@/components/ui/icons'
 import { contact } from '@/content/contact'
 import { channel, slogan } from '@/content/story'
@@ -38,7 +39,10 @@ export function End() {
       </Win>
       <p className="es-sign">
         <img src="/img/sommelier/assinatura.svg" alt="Sommelier" width={3132} height={956} loading="lazy" />
-        <span>{l(slogan)}</span>
+        <span>
+          {l(slogan)}{' '}
+          <Link to="/about">{l({ pt: 'O que eu construo', en: 'What I build' })}</Link>
+        </span>
       </p>
     </div>
   )

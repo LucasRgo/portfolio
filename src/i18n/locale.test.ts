@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { baseOf } from './base'
 import { DEFAULT_LOCALE, detectLocale, htmlLang, isLocale, resolveInitialLocale } from './locale'
 
 describe('detectLocale', () => {
@@ -33,6 +34,13 @@ describe('resolveInitialLocale', () => {
   it('ignora valores persistidos invalidos e detecta pelo navegador', () => {
     expect(resolveInitialLocale({ stored: 'fr', languages: ['pt-BR'] })).toBe('pt')
     expect(resolveInitialLocale({ stored: null, languages: ['en-US'] })).toBe('en')
+  })
+
+  it('o endereço em português abre em português, salvo escolha manual', () => {
+    expect(resolveInitialLocale({ stored: null, languages: ['en-US'], portuguese: true })).toBe('pt')
+    expect(resolveInitialLocale({ stored: 'en', languages: ['pt-BR'], portuguese: true })).toBe('en')
+    expect(['/pt', '/pt/', '/pt/projects'].map(baseOf)).toEqual(['/pt', '/pt', '/pt'])
+    expect(['/', '/projects', '/ptx'].map(baseOf)).toEqual(['', '', ''])
   })
 })
 

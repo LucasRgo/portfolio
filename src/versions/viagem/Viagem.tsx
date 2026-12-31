@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import type { L10n } from '@/i18n/locale'
 import { useLocale } from '@/i18n/useLocale'
 import { whenIdle } from '@/onDemand'
+import { usePageTitle } from '@/seo/usePageTitle'
 import { Shell } from '../Shell'
 import { Face } from '../espaco/Face'
 import { Pilot } from '../espaco/Pilot'
@@ -77,6 +78,7 @@ function reloadedAt() {
 /** A viagem: a rolagem conduz, e os mesmos caracteres viram cada cenário. */
 export default function Viagem() {
   const { l, locale } = useLocale()
+  usePageTitle('home')
   const [since] = useState(() => window.typedSince)
   const [firstLocale] = useState(locale)
   const began = locale === firstLocale ? since : undefined

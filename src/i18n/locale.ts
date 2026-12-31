@@ -23,8 +23,11 @@ export function detectLocale(languages: readonly string[] | undefined): Locale {
 export function resolveInitialLocale(input: {
   stored: string | null | undefined
   languages: readonly string[] | undefined
+  /** Endereço em português: vale mais que o idioma do navegador, e menos que a escolha de quem lê. */
+  portuguese?: boolean
 }): Locale {
-  return isLocale(input.stored) ? input.stored : detectLocale(input.languages)
+  if (isLocale(input.stored)) return input.stored
+  return input.portuguese ? 'pt' : detectLocale(input.languages)
 }
 
 export function htmlLang(locale: Locale): string {

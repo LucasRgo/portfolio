@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useHref, useLocation } from 'react-router-dom'
 import { Motion } from '@/components/motion/Motion'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
@@ -38,6 +38,9 @@ export function Deep() {
   const { pathname, hash, key } = useLocation()
   const reduced = usePrefersReducedMotion()
   const inside = pathname.startsWith('/projects')
+  /** A página de todos os projetos, com o `/pt` quando há. Na de um projeto só, o endereço não muda com a leitura. */
+  const root = useHref('/projects')
+  const whole = /^\/projects\/?$/.test(pathname)
   /** side: lado de onde a janela vem, enquanto atravessa; at: projeto da vez; form: quanto a janela dele está montada; built: janelas que já apareceram; shown: opacidade de cada uma. */
   const state = useRef({ at: -1, form: 0, side: null as number | null, built: new Set<string>(), shown: new Map<string, number>(), url: '', path: '' })
   /** Projeto na tela, para o robô voltar ao resumo dele na viagem. */
@@ -57,8 +60,8 @@ export function Deep() {
       built.delete(slug)
       shown.set(slug, 0)
     }
-    state.current = { at: same ? was.at : -1, form: come ? 1 : 0, side: null, built, shown, url: pathname + hash, path: pathname }
-  }, [pathname, hash, key, inside])
+    state.current = { at: same ? was.at : -1, form: come ? 1 : 0, side: null, built, shown, url: root + hash, path: pathname }
+  }, [pathname, hash, key, inside, root])
 
   // Voltar para a viagem também é na hora.
   useEffect(() => whenIdle(() => void preload('/#x').catch(() => {}), 4000), [])
@@ -124,8 +127,8 @@ export function Deep() {
       })
       // A janela vazia do fim não tem resumo na viagem: o robô volta ao último projeto.
       setHere(cases[Math.min(read, cases.length - 2)]!.id)
-      const url = !read && cases[0]!.getBoundingClientRect().top > height * 0.1 ? '/projects' : `/projects#${cases[read]!.id}`
-      if (url !== s.url) {
+      const url = !read && cases[0]!.getBoundingClientRect().top > height * 0.1 ? root : `${root}#${cases[read]!.id}`
+      if (whole && url !== s.url) {
         s.url = url
         window.history.replaceState(window.history.state, '', url)
       }
@@ -139,7 +142,7 @@ export function Deep() {
       if (s.form >= 1) s.side = null
       return { goal: land, place, travel, pane: box.width / box.height, sway: 1 - s.form, light: lerp(0.6, 1, s.form), from: FLIGHT, to: WINDOW, blend: step(s.form) }
     },
-    [reduced],
+    [reduced, root, whole],
   )
 
   useSettle(casePulls, reduced)

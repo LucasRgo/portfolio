@@ -5,15 +5,18 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Providers } from './Providers'
+import { baseOf } from './i18n/base'
 import { browserLanguages, readStoredLocale, resolveInitialLocale } from './i18n/locale'
 import { AppRoutes, preload } from './routes'
 import { readStoredTheme, resolveInitialTheme } from './theme/themes'
 
-const locale = resolveInitialLocale({ stored: readStoredLocale(), languages: browserLanguages() })
+const { pathname, hash } = window.location
+const base = baseOf(pathname)
+const locale = resolveInitialLocale({ stored: readStoredLocale(), languages: browserLanguages(), portuguese: !!base })
 const theme = resolveInitialTheme(readStoredTheme())
 
 // Sem a peça (rede caiu no meio), a página ainda abre e tenta de novo sozinha.
-await preload(window.location.pathname + window.location.hash).catch(() => {})
+await preload((pathname.slice(base.length) || '/') + hash).catch(() => {})
 
 // Com a abertura no HTML, ela chega à tela antes de o React assumir: montar no meio atrasaria a primeira pintura.
 if (window.typedSince !== undefined) {
@@ -25,7 +28,7 @@ if (window.typedSince !== undefined) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Providers locale={locale} theme={theme}>
-      <BrowserRouter>
+      <BrowserRouter basename={base || '/'}>
         <AppRoutes />
       </BrowserRouter>
     </Providers>

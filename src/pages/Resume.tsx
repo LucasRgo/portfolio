@@ -6,6 +6,7 @@ import { useFx } from '@/fx/useFx'
 import { format } from '@/i18n/ui'
 import { useLocale } from '@/i18n/useLocale'
 import { whenIdle } from '@/onDemand'
+import { usePageTitle } from '@/seo/usePageTitle'
 import { Typed } from '@/versions/espaco/Typed'
 
 const FILES = { pt: '/resume/lucas-r-goveia-pt.pdf', en: '/resume/lucas-r-goveia-en.pdf' } as const
@@ -13,6 +14,7 @@ const FILES = { pt: '/resume/lucas-r-goveia-pt.pdf', en: '/resume/lucas-r-goveia
 export function Resume() {
   const { locale, t } = useLocale()
   const fx = useFx()
+  usePageTitle('resume')
   const current = FILES[locale]
   // O leitor de PDF do navegador é pesado: entra depois do texto e dos botões.
   const [reader, setReader] = useState(false)
@@ -23,14 +25,11 @@ export function Resume() {
     const read = () => fx.unlock('reader')
     const gestures = ['scroll', 'pointerdown', 'keydown'] as const
     gestures.forEach((name) => window.addEventListener(name, read, { once: true, passive: true }))
-    const previous = document.title
-    document.title = `${t.resume.title} · Lucas R. Goveia`
     return () => {
       gestures.forEach((name) => window.removeEventListener(name, read))
-      document.title = previous
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t])
+  }, [])
 
   return (
     <section aria-labelledby="resume-title">

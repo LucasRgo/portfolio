@@ -5,7 +5,7 @@ Portfólio pessoal em React para apresentar projetos, habilidades, certificaçõ
 ## Problema -> Solução -> Resultado
 
 - Problema: recrutadores e clientes não conseguem avaliar rapidamente profundidade técnica e projetos reais.
-- Solução: SPA com navegação clara (`Home`, `Projects`, `Resume`), animações e conteúdo bilíngue.
+- Solução: SPA com navegação clara (`Home`, `About`, `Projects`, `Resume`), animações e conteúdo bilíngue.
 - Resultado: demonstração objetiva de experiência, com acesso rápido a cases, currículo e contato.
 
 ## Stack
@@ -15,7 +15,8 @@ Portfólio pessoal em React para apresentar projetos, habilidades, certificaçõ
 - UI/estilo: Bootstrap, React Bootstrap, MUI, Font Awesome, React Icons
 - Motion/UX: Framer Motion, AOS, tsParticles
 - Documentos: React PDF + pdfjs-dist
-- Deploy: build estático + `gh-pages` (domínio configurado via `public/CNAME`)
+- Deploy: build estático no Cloudflare Pages
+- Busca: `src/seo` (títulos, descrições, dados estruturados e `sitemap.xml`); português em `/pt/`, inglês na raiz
 
 ## Arquitetura
 
@@ -27,7 +28,7 @@ Projeto SPA front-end only.
    v
 [React SPA (Vite build)]
    |
-   +--> Rotas: /, /projects, /resume
+   +--> Rotas: /, /about, /projects, /projects/:slug, /resume (e as mesmas em /pt)
    +--> Assets estáticos (public/)
    +--> PDFs de currículo
 

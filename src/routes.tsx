@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { CLASSIC_HOME } from '@/components/layout/home'
-import { SLUGS, caseHref } from '@/content/slugs'
+import { SLUGS } from '@/content/slugs'
 import { onDemand } from '@/onDemand'
 import { Flight, Terminal } from '@/versions/viagem/later'
 
@@ -10,6 +10,7 @@ const dark = <div className="min-h-svh bg-black" />
 const Viagem = onDemand(() => import('@/versions/viagem/Viagem').then((m) => m.default), dark)
 const Deep = onDemand(() => import('@/versions/espaco/Deep').then((m) => m.Deep), dark)
 const Projects = onDemand(() => import('@/pages/Projects').then((m) => m.Projects))
+const About = onDemand(() => import('@/pages/About').then((m) => m.About))
 const Resume = onDemand(() => import('@/pages/Resume').then((m) => m.Resume))
 const NotFound = onDemand(() => import('@/pages/NotFound').then((m) => m.NotFound))
 // Outras direções visuais, fora dos links do site.
@@ -26,7 +27,7 @@ function pieces(path: string) {
   if (path.startsWith('/#')) return [Viagem, Flight, Terminal]
   if (path === CLASSIC_HOME) return [Layout, Home]
   if (path.startsWith('/v/')) return []
-  return [Deep, path.startsWith('/projects') ? Projects : path.startsWith('/resume') ? Resume : NotFound]
+  return [Deep, path.startsWith('/projects') ? Projects : path.startsWith('/resume') ? Resume : /^\/about\/?$/.test(path) ? About : NotFound]
 }
 // eslint-disable-next-line react-refresh/only-export-components
 export const preload = (path: string) => Promise.all(pieces(path).map((piece) => piece.preload()))
@@ -36,10 +37,11 @@ function ToHome() {
   return <Navigate to={{ pathname: '/', hash: useLocation().hash }} replace />
 }
 
-/** Endereço que cada projeto tinha quando era uma página à parte. */
-function ToProject() {
+/** Um projeto só, na página dele. */
+function OneProject() {
   const { slug } = useParams()
-  return SLUGS.some((s) => s === slug) ? <Navigate to={caseHref(slug!)} replace /> : <NotFound />
+  const only = SLUGS.find((s) => s === slug)
+  return only ? <Projects key={only} only={only} /> : <NotFound />
 }
 
 export function AppRoutes() {
@@ -55,7 +57,8 @@ export function AppRoutes() {
       </Route>
       <Route element={<Deep />}>
         <Route path="projects" element={<Projects />} />
-        <Route path="projects/:slug" element={<ToProject />} />
+        <Route path="projects/:slug" element={<OneProject />} />
+        <Route path="about" element={<About />} />
         <Route path="resume" element={<Resume />} />
         <Route path="*" element={<NotFound />} />
       </Route>

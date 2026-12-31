@@ -1,13 +1,18 @@
-// Pós build: um HTML por endereço (o GitHub Pages responde 200 e a página já pede os arquivos certos), a
+// Pós build: um HTML por endereço e idioma (com o que o buscador lê, de src/seo, e os arquivos que a página pede), a
 // abertura escrita no HTML da principal, para ela aparecer antes do JavaScript, e o 404.html de reserva.
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { createServer } from 'vite'
 
 const read = (path) => readFile(path, 'utf8')
 const manifest = JSON.parse(await read('dist/.vite/manifest.json'))
 const opening = JSON.parse(await read('src/content/opening.json'))
 const plain = await read('dist/index.html')
 const HOST = /HOST = '(.+)'/.exec(await read('src/content/host.ts'))[1]
-const slugs = [...(await read('src/content/slugs.ts')).matchAll(/'([a-z0-9]+)'/g)].map((m) => m[1])
+// O Vite lê os textos em TypeScript, com os mesmos atalhos do site.
+const vite = await createServer({ appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } })
+const { seoPages, sitemap } = await vite.ssrLoadModule('/src/seo/build.ts')
+await vite.close()
 const entry = Object.keys(manifest).find((key) => manifest[key].isEntry)
 
 /** A peça no manifesto. Quando outra também usa algo de dentro dela, o Vite a guarda como `_Nome-hash.js`. */
@@ -51,9 +56,9 @@ function hero(lang) {
 
 /** Escreve a abertura no ritmo de Typed.tsx; a página assume de onde ela estiver. */
 const TYPE = `(function(){
-var root=document.getElementById('root'),pt=document.getElementById('abertura');
-if(document.documentElement.lang==='pt-BR')root.innerHTML=pt.innerHTML;
-pt.remove();
+var root=document.getElementById('root'),other=document.getElementById('abertura');
+if(document.documentElement.lang===other.lang)root.innerHTML=other.innerHTML;
+other.remove();
 var nav=performance.getEntriesByType('navigation')[0];
 if(location.hash||(nav&&nav.type==='reload'&&Number(sessionStorage.getItem('viagem-y')))){root.textContent='';return}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -70,22 +75,34 @@ b.range.setStart(b.node,n);if(n<b.size)more=true});
 if(more&&bits[0].node.isConnected)requestAnimationFrame(tick);else CSS.highlights.delete('por-escrever')})()
 })()`
 
-const home = page('src/versions/viagem/Viagem.tsx').replace(
-  '<div id="root"></div>',
-  `<div id="root">${hero('en')}</div>\n    <template id="abertura">${hero('pt')}</template>\n    <script>${TYPE}</script>`,
-)
-if (!home.includes('typedSince')) throw new Error('a abertura não entrou no HTML')
+const ROOT = '<div id="root"></div>'
+const swap = (html, from, to) => {
+  if (!html.includes(from)) throw new Error(`não achei no HTML: ${from}`)
+  return html.replace(from, () => to)
+}
+
+/** A abertura no idioma do endereço, com a do outro ao lado: quem já escolheu o idioma vê o seu. */
+const withOpening = (html, locale) => {
+  const [mine, other] = locale === 'pt' ? ['pt', 'en'] : ['en', 'pt']
+  return swap(html, ROOT, `<div id="root">${hero(mine)}</div>\n    <template id="abertura" lang="${other === 'pt' ? 'pt-BR' : 'en'}">${hero(other)}</template>\n    <script>${TYPE}</script>`)
+}
 
 const DEEP = 'src/versions/espaco/Deep.tsx'
-await mkdir('dist/projects', { recursive: true })
-await Promise.all([
-  writeFile('dist/index.html', home),
-  writeFile('dist/projects/index.html', page(DEEP, 'src/pages/Projects.tsx')),
-  writeFile('dist/404.html', page(DEEP, 'src/pages/NotFound.tsx')),
-  // `resume/` já é a pasta dos PDFs, por isso a página mora dentro dela.
-  writeFile('dist/resume/index.html', page(DEEP, 'src/pages/Resume.tsx')),
-  // Os endereços antigos de cada projeto levam para o lugar dele na página.
-  ...slugs.map((slug) => writeFile(`dist/projects/${slug}.html`, page(DEEP, 'src/pages/Projects.tsx'))),
-])
+const pieces = { home: ['src/versions/viagem/Viagem.tsx'], about: [DEEP, 'src/pages/About.tsx'], resume: [DEEP, 'src/pages/Resume.tsx'] }
+const TITLE = /<title>.*<\/title>/.exec(plain)[0]
+
+await Promise.all(
+  seoPages.map(async ({ id, locale, file, head, plain: text }) => {
+    let html = swap(page(...(pieces[id] ?? [DEEP, 'src/pages/Projects.tsx'])), TITLE, head)
+    if (locale === 'pt') html = swap(html, '<html lang="en"', '<html lang="pt-BR"')
+    // Sem JavaScript a página seria vazia; assim ela ainda se lê.
+    html = swap(html, ROOT, `${ROOT}\n    ${text}`)
+    if (id === 'home') html = withOpening(html, locale)
+    await mkdir(dirname(`dist/${file}`), { recursive: true })
+    await writeFile(`dist/${file}`, html)
+  }),
+)
+await writeFile('dist/404.html', swap(page(DEEP, 'src/pages/NotFound.tsx'), TITLE, `<meta name="robots" content="noindex">\n    ${TITLE}`))
+await writeFile('dist/sitemap.xml', sitemap())
 await rm('dist/.vite', { recursive: true })
-console.log(`${slugs.length + 4} páginas prontas em dist`)
+console.log(`${seoPages.length + 1} páginas prontas em dist`)

@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/projects/StatusBadge'
 import { FileDown, Linkedin, Lock } from '@/components/ui/icons'
 import { contact } from '@/content/contact'
 import { projects, sideOf } from '@/content/projects'
-import { caseHref } from '@/content/slugs'
+import { caseHref, projectHref, type SLUGS } from '@/content/slugs'
 import type { Project } from '@/content/types'
 import { testimonials } from '@/content/testimonials'
 import { useFx } from '@/fx/useFx'
@@ -15,6 +15,7 @@ import { useInView } from '@/hooks/useInView'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useLocale } from '@/i18n/useLocale'
 import { whenIdle } from '@/onDemand'
+import { usePageTitle } from '@/seo/usePageTitle'
 import { Avatar } from '@/versions/espaco/Avatar'
 import { moor } from '@/versions/espaco/coast'
 import { glideFrom, handed } from '@/versions/espaco/handoff'
@@ -23,7 +24,9 @@ import { Typed } from '@/versions/espaco/Typed'
 import { Win } from '@/versions/espaco/Win'
 
 /** Um projeto completo: o vídeo de um lado, o nome e o resumo do outro, e embaixo papel, números, arquitetura e decisões. */
-function Case({ project, whole, ready, land }: { project: Project; whole: boolean; ready: boolean; land: boolean }) {
+function Case({ project, whole, ready, land, alone }: { project: Project; whole: boolean; ready: boolean; land: boolean; alone: boolean }) {
+  // Na página só dele, o nome do projeto é o título principal.
+  const Title = alone ? 'h1' : 'h2'
   const { l, t } = useLocale()
   const fx = useFx()
   const reduced = usePrefersReducedMotion()
@@ -131,14 +134,16 @@ function Case({ project, whole, ready, land }: { project: Project; whole: boolea
       <header className="ca-top" data-side={sideOf(project)}>
         <div className="ca-open">
           <p className="ca-path">
-            <Link to="/projects">~/projects</Link>/<b>
-              <Typed text={project.slug} since={since} />
-            </b>
+            <Link to="/projects">~/projects</Link>/<Link to={projectHref(project.slug)}>
+              <b>
+                <Typed text={project.slug} since={since} />
+              </b>
+            </Link>
           </p>
-          <h2 id={`${project.slug}-title`} className="ca-title" ref={title}>
+          <Title id={`${project.slug}-title`} className="ca-title" ref={title}>
             <Typed text={name} after={150} since={since} />
             {project.aka && <small>({l(project.aka)})</small>}
-          </h2>
+          </Title>
           <p className="ca-kind">
             <Typed text={`${l(project.org)}, ${l(project.category)}`} after={250} since={since} />
           </p>
@@ -230,11 +235,11 @@ function Case({ project, whole, ready, land }: { project: Project; whole: boolea
 const YOURS = 'seu-projeto'
 
 /** Depois do último projeto, a moldura atravessa mais uma vez e monta uma janela vazia: a do projeto de quem lê. */
-function Yours() {
+function Yours({ side }: { side: 'left' | 'right' }) {
   const { l, locale } = useLocale()
   return (
     <article id={YOURS} aria-labelledby={`${YOURS}-title`} className="ca ca-case ca-yours">
-      <div className="ca-top" data-side={projects.length % 2 ? 'right' : 'left'}>
+      <div className="ca-top" data-side={side}>
         <div className="ca-open">
           <p className="ca-path">
             <Link to="/projects">~/projects</Link>/<b>
@@ -273,12 +278,14 @@ function Yours() {
 /** Onde um elemento está no documento, sem depender da rolagem. */
 const topOf = (el: Element) => el.getBoundingClientRect().top + window.scrollY
 
-/** A página dos projetos: todos completos, um embaixo do outro. `/projects#paraplace` abre já no projeto. */
-export function Projects() {
+/** A página dos projetos: todos completos, um embaixo do outro. `/projects#paraplace` abre já no projeto; `/projects/paraplace` (`only`) traz só ele. */
+export function Projects({ only }: { only?: (typeof SLUGS)[number] }) {
+  usePageTitle(only ?? 'projects')
+  const shown = only ? projects.filter((p) => p.slug === only) : projects
   const { l } = useLocale()
   const heading = l({ pt: 'Projetos', en: 'Projects' })
   const { hash, key } = useLocation()
-  const aim = hash === `#${YOURS}` ? projects.length : projects.findIndex((p) => `#${p.slug}` === hash)
+  const aim = hash === `#${YOURS}` ? shown.length : shown.findIndex((p) => `#${p.slug}` === hash)
   const list = useRef<HTMLDivElement>(null)
 
   // Primeiro só o projeto pedido, para a página abrir na hora; os outros se completam em seguida.
@@ -300,33 +307,29 @@ export function Projects() {
   }, [aim, key])
   useSteady(list, all)
 
-  useEffect(() => {
-    const previous = document.title
-    document.title = `${heading} · Lucas R. Goveia`
-    return () => {
-      document.title = previous
-    }
-  }, [heading])
-
   return (
     <div className="ca-all">
       <div className="ca-intro">
-        <h1>
-          <Typed text={heading} />
-        </h1>
+        {only ? (
+          <p className="ca-all-name">{heading}</p>
+        ) : (
+          <h1>
+            <Typed text={heading} />
+          </h1>
+        )}
         <nav aria-label={heading} className="ca-index">
           {projects.map((p) => (
-            <Link key={p.slug} to={caseHref(p.slug)} data-jump="">
+            <Link key={p.slug} to={only ? projectHref(p.slug) : caseHref(p.slug)} data-jump="" aria-current={p.slug === only ? 'page' : undefined}>
               {l(p.short ?? p.name)}
             </Link>
           ))}
         </nav>
       </div>
       <div ref={list} className="ca-list">
-        {projects.map((p, i) => (
-          <Case key={p.slug} project={p} whole={all || i === first} ready={ready} land={i === aim} />
+        {shown.map((p, i) => (
+          <Case key={p.slug} project={p} whole={all || i === first} ready={ready} land={!!only || i === aim} alone={!!only} />
         ))}
-        <Yours />
+        <Yours side={sideOf(shown.at(-1)!) === 'left' ? 'right' : 'left'} />
       </div>
     </div>
   )

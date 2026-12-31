@@ -24,9 +24,19 @@ describe('página dos projetos', () => {
     expect(caseOf('qualityai').getByRole('img', { name: /arquitetura do quality ia/i })).toBeInTheDocument()
   })
 
-  it('o endereço antigo de cada projeto leva ao lugar dele na página', () => {
+  it('/projects/audit traz só esse projeto, com o nome dele como título da página', () => {
     renderApp('/projects/audit', 'en')
     expect(caseOf('audit').getByRole('group', { name: /^audit: / })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Systems audit and reliability' })).toBeInTheDocument()
+    expect(document.getElementById('oithaisa')).toBeNull()
+    expect(document.title).toBe('Systems audit, CI/CD and MySQL migration · Lucas R. Goveia')
+  })
+
+  it('a página Sobre diz o que eu faço e leva aos projetos', () => {
+    renderApp('/about', 'pt')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engenheiro de IA')
+    expect(screen.getByText(/engenheiro de inteligência artificial/)).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'OiThaísa' })[0]).toHaveAttribute('href', '/projects/oithaisa')
   })
 
   it('a galeria abre as fotos no visualizador e navega com as setas', async () => {
