@@ -25,7 +25,7 @@ export function SommelierSection() {
       </RevealGroup>
       <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-5">
         <img src="/img/sommelier/assinatura.svg" alt="Sommelier" width={3132} height={956} loading="lazy" className="h-14 w-auto" />
-        <a href={channel.href} target="_blank" rel="noreferrer" className={buttonPrimary}>
+        <a href={l(channel.site)} target="_blank" rel="noreferrer" className={buttonPrimary}>
           {t.sections.sommelierCta}
         </a>
         <span className="text-sm text-muted">{t.sections.sommelierDate}</span>

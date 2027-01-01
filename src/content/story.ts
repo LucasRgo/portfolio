@@ -41,4 +41,17 @@ export const channelScenes: Array<{ image: string; alt: L10n; problem: L10n; wor
   },
 ]
 
-export const channel = { href: 'https://www.youtube.com/@sommelierdecodigo', handle: '@sommelierdecodigo' }
+export const channel = {
+  href: 'https://www.youtube.com/@sommelierdecodigo',
+  handle: '@sommelierdecodigo',
+  host: 'sommelierdecodigo.com.br',
+  /** O site do canal recebe projetos e parcerias; aqui é a casa do Lucas. */
+  site: {
+    pt: 'https://sommelierdecodigo.com.br/?utm_source=portfolio&utm_medium=site',
+    en: 'https://sommelierdecodigo.com.br/en/?utm_source=portfolio&utm_medium=site',
+  } satisfies L10n,
+  together: {
+    pt: 'https://sommelierdecodigo.com.br/produto?utm_source=portfolio&utm_medium=site',
+    en: 'https://sommelierdecodigo.com.br/en/bug?utm_source=portfolio&utm_medium=site',
+  } satisfies L10n,
+}

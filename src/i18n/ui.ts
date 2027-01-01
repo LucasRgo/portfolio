@@ -406,7 +406,7 @@ const en: UIStrings = {
     certs: 'Certificates',
     lab: 'Lab',
     sommelier: 'The same problems, in 3D',
-    sommelierLead: 'On Sommelier de Código, my YouTube channel in Portuguese, I show the failures I guard against at work.',
+    sommelierLead: 'On Code Sommelier, my YouTube channel in Portuguese, I show the failures I guard against at work.',
     sommelierCta: 'Visit the channel',
     sommelierDate: 'Premieres in January 2027.',
     labLead: 'Experiments, tools and studies running on the side.',

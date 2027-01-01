@@ -59,7 +59,7 @@ describe('página dos projetos', () => {
     const user = userEvent.setup()
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     renderApp('/projects#seu-projeto', 'pt')
-    await user.type(screen.getByRole('textbox', { name: /o que você quer construir/i }), 'um agente de voz{Enter}')
+    await user.type(screen.getByRole('textbox', { name: /o que o seu time está construindo/i }), 'um agente de voz{Enter}')
     expect(open).toHaveBeenCalledWith(expect.stringContaining('text=um%20agente%20de%20voz'), '_blank', 'noopener')
     open.mockRestore()
   })

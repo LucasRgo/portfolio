@@ -71,7 +71,7 @@ function person(locale: Locale) {
     '@type': 'Person',
     '@id': PERSON,
     name: profile.name,
-    alternateName: ['Lucas R Goveia', 'Lucas Goveia', 'Sommelier de Código'],
+    alternateName: ['Lucas R Goveia', 'Lucas Goveia', 'Sommelier de Código', 'Code Sommelier'],
     jobTitle: [profile.role[locale], locale === 'pt' ? 'Desenvolvedor Backend' : 'Backend Developer'],
     description: about.lead[locale],
     url: `${SITE}/`,

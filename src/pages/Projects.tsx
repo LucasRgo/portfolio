@@ -8,6 +8,7 @@ import { FileDown, Linkedin, Lock } from '@/components/ui/icons'
 import { contact } from '@/content/contact'
 import { projects, sideOf } from '@/content/projects'
 import { caseHref, projectHref, type SLUGS } from '@/content/slugs'
+import { channel } from '@/content/story'
 import type { Project } from '@/content/types'
 import { testimonials } from '@/content/testimonials'
 import { useFx } from '@/fx/useFx'
@@ -245,14 +246,14 @@ function Yours({ side }: { side: 'left' | 'right' }) {
         <div className="ca-open">
           <p className="ca-path">
             <Link to="/projects">~/projects</Link>/<b>
-              <Typed text={l({ pt: 'seu-projeto', en: 'your-project' })} />
+              <Typed text={l({ pt: 'seu-time', en: 'your-team' })} />
             </b>
           </p>
           <h2 id={`${YOURS}-title`} className="ca-title">
-            <Typed text={l({ pt: 'O próximo é o seu.', en: 'The next one is yours.' })} after={150} />
+            <Typed text={l({ pt: 'O próximo pode ser com o seu time.', en: 'The next one could be with your team.' })} after={150} />
           </h2>
           <p className="ca-lead">
-            <Typed text={l({ pt: 'Esta janela está vazia de propósito. Escreva o que você quer construir e a gente começa por aí.', en: 'This window is empty on purpose. Write what you want to build and we start from there.' })} after={350} />
+            <Typed text={l({ pt: 'Esta janela está vazia de propósito. Conte o que o seu time está construindo e a gente começa por aí.', en: 'This window is empty on purpose. Tell me what your team is building and we start from there.' })} after={350} />
           </p>
           <ul className="ca-also">
             <li>
@@ -265,11 +266,16 @@ function Yours({ side }: { side: 'left' | 'right' }) {
                 <Linkedin size={18} /> LinkedIn
               </a>
             </li>
+            <li>
+              <a href={l(channel.together)} target="_blank" rel="noopener noreferrer">
+                {l({ pt: 'Projeto ou parceria? Me conte o seu caso', en: 'Project or partnership? Share your story' })}
+              </a>
+            </li>
           </ul>
         </div>
         <div className="ca-show">
-          <Win path={l({ pt: '~/projects/seu-projeto', en: '~/projects/your-project' })} className="es-talk">
-            <Say label={l({ pt: 'O que você quer construir', en: 'What you want to build' })} hint={l({ pt: 'quero construir...', en: 'I want to build...' })} />
+          <Win path={l({ pt: '~/projects/seu-time', en: '~/projects/your-team' })} className="es-talk">
+            <Say label={l({ pt: 'O que o seu time está construindo', en: 'What your team is building' })} hint={l({ pt: 'meu time está construindo...', en: 'my team is building...' })} />
           </Win>
         </div>
       </div>

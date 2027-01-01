@@ -60,7 +60,7 @@ export function ContactLinks() {
         <a href={`/resume/lucas-r-goveia-${locale}.pdf`} target="_blank" rel="noopener noreferrer"><Typed text={l({ pt: 'Currículo', en: 'Resume' })} after={600} /></a>
       </li>
       <li>
-        <a href={channel.href} target="_blank" rel="noopener noreferrer"><Typed text="Sommelier de Código" after={600} /></a>
+        <a href={l(channel.site)} target="_blank" rel="noopener noreferrer"><Typed text={l({ pt: 'Sommelier de Código', en: 'Code Sommelier' })} after={600} /></a>
       </li>
     </ul>
   )

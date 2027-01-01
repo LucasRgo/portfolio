@@ -15,7 +15,7 @@ export function End() {
     { icon: Linkedin, name: 'LinkedIn', value: contact.linkedin.handle, href: contact.linkedin.href },
     { icon: Github, name: 'GitHub', value: contact.github.handle, href: contact.github.href },
     { icon: FileDown, name: l({ pt: 'Currículo', en: 'Resume' }), value: l({ pt: 'abrir em PDF', en: 'open the PDF' }), href: `/resume/lucas-r-goveia-${locale}.pdf` },
-    { icon: Youtube, name: 'YouTube', value: channel.handle, href: channel.href },
+    { icon: Youtube, name: l({ pt: 'Sommelier de Código', en: 'Code Sommelier' }), value: channel.host, href: l(channel.site) },
   ]
   return (
     <div>

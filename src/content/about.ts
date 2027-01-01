@@ -106,10 +106,10 @@ export const about = {
       },
     },
     {
-      q: { pt: 'Como falo com você sobre um projeto ou uma vaga?', en: 'How do I reach you about a project or a role?' },
+      q: { pt: 'Como falo com você?', en: 'How do I reach you?' },
       a: {
-        pt: 'Pelo WhatsApp, por e-mail ou pelo LinkedIn. Os três estão no fim da página principal.',
-        en: 'On WhatsApp, by email or on LinkedIn. All three are at the end of the home page.',
+        pt: 'Pelo WhatsApp, por e-mail ou pelo LinkedIn. Os três estão no fim da página principal. Para um projeto ou uma parceria com o canal, o caminho é o site do Sommelier de Código.',
+        en: 'On WhatsApp, by email or on LinkedIn. All three are at the end of the home page. For a project or a partnership with the channel, go to the Code Sommelier site.',
       },
     },
   ] satisfies Array<{ q: L10n; a: L10n }>,
